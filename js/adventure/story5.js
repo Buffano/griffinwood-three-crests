@@ -11,13 +11,14 @@
     ambrose: { area: 'heights', sheet: 'sing1', name: 'Ambrose', role: 'Tenor, and roses', at: [6, 16], face: 'right', item: 'roses' },
     duchess: { area: 'crown', name: 'The Duchess', role: 'Keeper of a good deal', at: [12, 6], face: 'down', chief: 'crown' },
     stern: { area: 'crown', name: 'Captain Sternwater', role: 'The Palace Guard', at: [12, 12], face: 'down', item: 'guard' },
-    jun: { area: 'crown', name: 'Juniper Mossbottom', role: 'Head gardener', at: [5, 18], face: 'right', item: 'mosaic' },
+    jun: { area: 'crown', name: 'Juniper Mossbottom', role: 'Head gardener', at: [6, 17], face: 'right', item: 'mosaic' },
     rook: { area: 'crown', sheet: 'g2', name: 'Guardswoman Rook', role: 'Minding the umbrella', at: [16, 11], face: 'left', item: 'guests' },
-    wenna: { area: 'sunken', name: 'Captain Wenna Drizzle', role: 'Skipper of the rain ferry', at: [19, 12], face: 'right', item: 'rafts' },
+    wenna: { area: 'sunken', name: 'Captain Wenna Drizzle', role: 'Skipper of the rain ferry', at: [20, 11], face: 'right', item: 'rafts' },
     hob: { area: 'sunken', name: 'Old Hob Lowtide', role: 'Lock-keeper', at: [5, 18], face: 'right', item: 'crabs' },
     mari: { area: 'sunken', name: 'Marigold Fathom', role: 'Diver, polisher of lights', at: [12, 3], face: 'right', item: 'door' },
     keeper: { area: 'sunken', name: 'The Duchess', role: 'Keeper of the Level', at: [14, 11], face: 'down', chief: 'sunken', look: { id: 'keeper', style: 'crown', hat: 0xe0bc54, coat: 0x6a3a8a, skin: 0xf0d0b8, hair: 0x2a1a2a, accent: 0xe0bc54, sleeve: 0x6a3a8a, pants: 0x4a2a5a, shoe: 0x2a1a2a } }
   });
+  ST.CAST.ondine.look = { id: 'ondine', style: 'beret', hat: 0x2a3a6a, coat: 0x3a5a9a, skin: 0xe8c0a0, hair: 0x6a3a2a, accent: 0xc89a34, sleeve: 0x3a5a9a, pants: 0x2a2a3a, shoe: 0x1a1a24 };   // speaks at the end, a long way from the canal
   var W = {
     // ------------------------------------------------ Cathedral Heights
     folio: {

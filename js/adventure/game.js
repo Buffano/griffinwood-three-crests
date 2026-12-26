@@ -26,7 +26,7 @@
   }
 
   GW.AdvKit = { iso: iso, depth: depth, org: function (o) { ORG = o; }, ring: ring, sfx: sfx, store: store };
-  GW.AdvPlaces.load(['adventure/chapters', 'adventure/chapter5', 'adventure/chapter6', 'adventure/chapter7'], boot, function () { document.getElementById('load').textContent = 'Something did not load. Please refresh the page.'; });
+  GW.AdvPlaces.load(['adventure/chapters', 'adventure/chapter5', 'adventure/chapter6', 'adventure/chapter7', 'adventure/chapter8', 'adventure/chapter9'], boot, function () { document.getElementById('load').textContent = 'Something did not load. Please refresh the page.'; });
 
   function boot() {
   // the village as it is, with the lawn by the castle wall cleared for Marjorie's stones

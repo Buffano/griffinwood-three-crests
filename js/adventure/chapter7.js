@@ -3,7 +3,7 @@
   'use strict';
   var GW = window.GW, R = GW.AdvRules, ST = GW.AdvStory, U = GW.AdvUI, M = GW.AdvChapters, K = GW.AdvKit, iso = K.iso, ring = K.ring, sfx = K.sfx, k2 = R.key, SET = M.SET, X = M.EXTRA, prop = X.prop;
   R.CHAPTERS.heights.live = true; X.first.heights = 'heights'; X.icon.heights = 'bells'; X.lead.heights = 'The steps to Cathedral Heights are open, past the Ink Canal.'; X.doors.heights = X.doors.canal;
-  M.PLACES.heights = { chap: 'heights', map: 'Heights', js: X.ART.concat('canal', 'oldquarter', 'heights'), t: 0.42, name: 'Cathedral Heights', at: [6, 18], face: 'right', exits: [{ at: [5, 20], to: 'oldq', arrive: [2, 17], label: 'Old Quarter' }] };
+  M.PLACES.heights = { chap: 'heights', map: 'Heights', js: X.ART.concat('canal', 'oldquarter', 'heights'), t: 0.42, name: 'Cathedral Heights', at: [6, 18], face: 'right', exits: [{ at: [5, 20], to: 'oldq', arrive: [2, 17], label: 'Old Quarter' }, { at: [29, 5], to: 'crown', arrive: [3, 20], label: 'The Crown', need: function (s) { return !!s.done.heights; }, no: 'The road over the rooftops goes to the palace. "BY INVITATION", says the sign. Folio might know somebody.' }] };
   M.MAPS.Heights = { ox: 84000, gone: ['h11', 'h8'], hide: [[13.4, 12.2], [17.0, 6.4]], prep: function (m) { var L = m.layout; L.lamps = [[4.0, 17.4], [14.6, 17.2], [16.2, 13.0], [16.0, 9.8], [9.4, 7.6], [20.4, 5.4]]; L.trough = { gx: 2.0, gy: 18.0 }; L.benches = [[3.6, 16.0]]; L.roses = L.roses.filter(function (r) { return r[0] < 8; }); L.exitW = { gx: 3.6, gy: 19.6 }; },
     up: function (x, y) { return GW.Heights.zAt(x, y) * 2; },
     free: (function () {

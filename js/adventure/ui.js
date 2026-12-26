@@ -62,7 +62,7 @@
   function next() {
     if (++talk.i >= talk.lines.length) return end();
     var ln = talk.lines[talk.i], who = talk.look(ln[0]), body = $('k-text'), i = 0, me = talk;
-    $('k-name').textContent = who.name; $('k-role').textContent = who.role; if (who.paint) who.paint($('k-face')); else A.frame($('k-face'), who.ch, { anim: 'idle', dir: 'down', f: 0 });
+    $('k-name').textContent = who.name; $('k-role').textContent = who.role; if (who.paint) who.paint($('k-face')); else if (!who.ch) $('k-face').getContext('2d').clearRect(0, 0, $('k-face').width, $('k-face').height); else A.frame($('k-face'), who.ch, { anim: 'idle', dir: 'down', f: 0 });
     $('k-choices').textContent = ''; $('k-more').hidden = true; body.textContent = ''; body.setAttribute('aria-label', ln[1]);
     var shown = el('span', '', ''), rest = el('span', 'ghost', ln[1]); body.append(shown, rest);       // the unread part keeps its space, so lines never jump
     me.full = false; clearInterval(me.t);
