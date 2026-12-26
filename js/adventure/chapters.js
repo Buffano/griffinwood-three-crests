@@ -14,17 +14,17 @@
     kitchen: { chap: 'castle', room: 'kitchen', js: ['interior', 'interior-kitchen'], t: 0.8, name: 'The Royal Kitchen', at: [9, 1], face: 'down', shut: [[0, 5], [0, 6], [1, 6], [8, 5], [8, 2], [8, 3], [9, 3], [1, 1], [2, 1]], exits: [{ at: [9, 0], to: 'royal', arrive: [0, 2], label: 'Hall' }] },
     tower:   { chap: 'castle', room: 'royal-tower', js: ['interior', 'interior-royal', 'interior-tower'], t: 0.95, name: 'The Tower Lookout', at: [1, 6], face: 'right', shut: [[3, 0], [3, 1], [0, 3], [1, 3]], exits: [{ at: [0, 6], to: 'royal', arrive: [11, 6], label: 'Down' }] },
     quay:    { chap: 'quay', js: ['island-art', 'wood-art', 'forest', 'orchard-art', 'north-art', 'north-art2', 'northvillage'], t: 0.36, name: 'Griffinwood Quay', at: [12, 2], face: 'left', exits: [{ at: [12, 1], to: 'village', arrive: [16, 2], label: 'Courtyard' }, { at: [28, 21], to: 'forest', arrive: [4, 17], label: 'The Old Wood', need: function (s) { return !!s.done.quay; }, no: 'The woodland trail. Best to finish what you started on the Quay first.' }, { at: [21, 21], to: 'orchard', arrive: [10, 17], label: 'Applecross Hill', need: function (s) { return !!s.done.quay; }, no: 'The apple cart. Best to finish what you started on the Quay first.' }] },
-    hall:    { chap: 'academy', room: 'hall', js: ['interior', 'interior-hall'], t: 0.42, name: 'The Wizard Hall', at: [1, 6], face: 'right', shut: [], exits: [{ at: [0, 6], to: 'village', arrive: [2, 14], label: 'Outside' }, { at: [0, 2], to: 'library', arrive: [1, 5], label: 'Library' }, { at: [3, 4], to: 'charms', arrive: [1, 7], label: 'Charms' }, { at: [11, 6], to: 'runes', arrive: [1, 7], label: 'Runes' }] },
+    hall:    { chap: 'academy', room: 'hall', js: ['interior', 'interior-hall'], t: 0.42, name: 'The Wizard Hall', at: [1, 6], face: 'right', shut: [], exits: [{ at: [0, 6], to: 'village', arrive: [2, 14], label: 'Outside' }, { at: [0, 2], to: 'library', arrive: [1, 5], label: 'Library' }, { at: [3, 4], to: 'charms', arrive: [1, 7], label: 'Charms' }, { at: [11, 6], to: 'runes', arrive: [1, 7], label: 'Runes' }, { at: [0, 5], to: 'stairs', arrive: [1, 6], label: 'Stairs', secret: true, need: function (s) { return !!s.done.academy; }, no: 'Big doors, tight shut. A note says: "Stairs being difficult. See Professor first."' }] },
     library: { chap: 'academy', room: 'library', js: ['interior', 'interior-library'], t: 0.42, name: 'The Library', at: [1, 5], face: 'right', shut: [[1, 1], [2, 1], [1, 4], [2, 6], [4, 2]], exits: [{ at: [0, 5], to: 'hall', arrive: [1, 2], label: 'Hall' }] },
     charms:  { chap: 'academy', room: 'class-charms', js: ['interior', 'interior-classrooms'], t: 0.42, name: 'Charms', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [3, 5], label: 'Hall' }] },
     runes:   { chap: 'academy', room: 'class-runes', js: ['interior', 'interior-classrooms2'], t: 0.42, name: 'Runes and Riddles', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [10, 6], label: 'Hall' }] }
   };
-  var NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'], X = { hint: {}, reset: {}, finale: {}, arrives: {}, icon: { castle: 'supper', quay: 'goose', academy: 'book', canal: 'gutter' }, lead: { canal: 'The West Gate is open. Velmarrow is that way.' }, doors: { canal: [1, 19, 'West Gate'] } };      // X: what later chapter files plug in
-  var ACTS = [['castle', 'quay', 'academy'], ['canal', 'oldq', 'heights', 'crown', 'sunken'], ['forest', 'garden', 'orchard']];
+  var NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'], X = { hint: {}, reset: {}, finale: {}, arrives: {}, icon: { castle: 'supper', quay: 'goose', academy: 'book', canal: 'gutter' }, lead: { canal: 'The West Gate is open. Velmarrow is that way.' }, doors: { canal: [1, 19, 'West Gate'] } };      // X: what later chapter files plug in
+  var ACTS = [['castle', 'quay', 'academy'], ['canal', 'oldq', 'heights', 'crown', 'sunken'], ['forest', 'garden', 'orchard'], ['stairs', 'grounds', 'watch', 'vault']];
   var FIRST = { castle: 'royal', quay: 'quay', academy: 'hall', canal: 'canal' };
   M.PLACES = PLACES; M.EXTRA = X; X.first = FIRST; X.ACTS = ACTS;
   function live(c) { return R.CHAPTERS[c] && R.CHAPTERS[c].live; }
-  X.next = function (s) { if (!ACTS[0].every(function (c) { return s.done[c]; })) return null; var o = ACTS[1].concat(ACTS[2]).filter(function (c) { return live(c) && !s.done[c]; }); return o[0] || null; };      // the chapter to play next, once the first four are done
+  X.next = function (s) { if (!ACTS[0].every(function (c) { return s.done[c]; })) return null; var o = Array.prototype.concat.apply([], ACTS.slice(1)).filter(function (c) { return live(c) && !s.done[c]; }); return o[0] || null; };      // the chapter to play next, once the first four are done
   X.route = function (S) {                                                              // from here to the next chapter: which mat to step on
     var c = X.next(S.S), q, seen = {}, i; if (!c || !S.place) return null; q = [[S.place.id, null]]; seen[S.place.id] = 1;
     for (i = 0; i < q.length; i++) { if (q[i][0] === FIRST[c]) return q[i][1]; PLACES[q[i][0]].exits.forEach(function (e) { if (e.to !== 'village' && !seen[e.to] && (!e.need || e.need(S.S))) { seen[e.to] = 1; q.push([e.to, q[i][1] || e]); } }); }
@@ -38,15 +38,15 @@
       key = pl.sheet(d.sheet || id); ['down', 'up', 'left', 'right'].forEach(function (f) { if (!S.anims.exists(id + '-idle-' + f)) S.anims.create({ key: id + '-idle-' + f, frames: [0, 1, 0, 2].map(function (n) { return { key: key, frame: 'idle-' + f + '-' + n }; }), frameRate: 2, repeat: -1 }); });
       d.paint = function (cv) { var g = cv.getContext('2d'), fr = S.textures.getFrame(key, 'idle-down-0'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(fr.source.image, fr.cutX, fr.cutY, 26, 36, 0, 0, 26, 36); };
     } else if (d.beast) {                                                               // a creature or a thing from a village map: one or more whole pictures
-      var ks = [], bi; for (bi = 0; S.textures.exists(d.beast + bi); bi++) ks.push(d.beast + bi); if (!ks.length) ks = [d.beast]; key = ks[0]; ['down', 'up', 'left', 'right'].forEach(function (f) { if (!S.anims.exists(id + '-idle-' + f)) S.anims.create({ key: id + '-idle-' + f, frames: ks.map(function (q) { return { key: q }; }), frameRate: d.rate || 2, repeat: -1 }); });
-      d.paint = function (cv) { var g = cv.getContext('2d'), im = S.textures.get(key).getSourceImage(), z = Math.min(1, 26 / im.width, 34 / im.height), w = Math.round(im.width * z), h = Math.round(im.height * z); g.imageSmoothingEnabled = z < 1; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, Math.round(13 - w / 2), Math.round(18 - h / 2), w, h); };
+      var ks = [], bi, cut = null; for (bi = 0; S.textures.exists(d.beast + bi); bi++) ks.push(d.beast + bi); if (!ks.length) { ks = [d.beast]; bi = S.textures.get(d.beast); if (bi.has((d.cut || 'f') + 0)) { cut = (d.cut || 'f') + 0; ks = (d.seq || [0, 1]).map(function (n) { return [d.beast, (d.cut || 'f') + n]; }); } } key = cut ? d.beast : ks[0]; ['down', 'up', 'left', 'right'].forEach(function (f) { if (!S.anims.exists(id + '-idle-' + f)) S.anims.create({ key: id + '-idle-' + f, frames: ks.map(function (q) { return cut ? { key: q[0], frame: q[1] } : { key: q }; }), frameRate: d.rate || 2, repeat: -1 }); });
+      d.paint = function (cv) { var g = cv.getContext('2d'), fr = S.textures.getFrame(key, cut || undefined), im = fr.source.image, z = Math.min(1, 26 / fr.cutWidth, 34 / fr.cutHeight), w = Math.round(fr.cutWidth * z), h = Math.round(fr.cutHeight * z); g.imageSmoothingEnabled = z < 1; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, Math.round(13 - w / 2), Math.round(18 - h / 2), w, h); };
     } else if (d.look) { d.look.id = id; GW.Sprites.build(S, d.look); }
     else {
       Object.keys(P._defs).forEach(function (r) { (P._defs[r].people || []).forEach(function (q) { if (q.look.key === (d.room || id)) look = q.look; }); }); key = 'gwi-p-' + look.key; var L = GW.Interior._lib, sh = L.paintPerson(look), tx = L.crisp(S, key, sh.c);
       Object.keys(sh.frames).forEach(function (f) { var o = sh.frames[f]; o.list.forEach(function (fr) { if (!tx.has(fr.n)) tx.add(fr.n, 0, fr.x, fr.y, 26, 36); }); if (f.indexOf('idle') === 0 && !S.anims.exists(id + '-' + f)) S.anims.create({ key: id + '-' + f, frames: o.seq.map(function (i) { return { key: key, frame: o.list[i].n }; }), frameRate: o.fps, repeat: -1 }); });
       d.paint = function (cv) { var g = cv.getContext('2d'), fr = sh.frames['idle-down'].list[0]; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(sh.c, fr.x, fr.y, 26, 36, 0, 0, 26, 36); };
     }
-    var n = { id: id, d: d, gx: d.at[0], gy: d.at[1], face: d.face, wait: 0, path: [], leg: 0, sh: S.add.image(p.x, p.y, 'gw-shadow').setScale(2).setDepth(-440), sp: S.add.sprite(p.x, p.y + 4, key).setScale(2).setOrigin(0.5, 1) };
+    var n = { id: id, d: d, gx: d.at[0], gy: d.at[1], face: d.face, wait: 0, path: [], leg: 0, sh: S.add.image(p.x, p.y, 'gw-shadow').setScale(2).setDepth(-440), sp: S.add.sprite(p.x, p.y + 4, key, cut || undefined).setScale(2).setOrigin(0.5, 1) };
     n.mark = S.add.image(p.x, p.y - 88, 'adv-mark').setScale(2).setDepth(900160).setVisible(false); S.pose(n); return n;
   }
   function label(S, x, y, text) { return S.add.text(x, y, text, { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#fff3c8', stroke: '#2a1d49', strokeThickness: 5 }).setOrigin(0.5).setResolution(2).setDepth(900130); }
@@ -56,7 +56,7 @@
   M.makePlace = function (id) {
     var S = this, d = PLACES[id], i = Object.keys(PLACES).indexOf(id), pl = { id: id, def: d, chap: d.chap, things: [], block: new Set(), people: {}, exits: [], t: d.t };
     if (d.room) {
-      var rm = (pl.room = P.room(S, d.room, 60000 + i * 3000, 0, d.t)); pl.org = rm.org; pl.box = rm.box; (d.shut || []).forEach(function (c) { pl.block.add(k2(c[0], c[1])); });
+      var rm = (pl.room = P.room(S, d.room, (i < 10 ? 60000 : 150000) + i * 3000, 0, d.t)); pl.org = rm.org; pl.box = rm.box; if (d.extra) d.extra(S); (d.shut || []).forEach(function (c) { pl.block.add(k2(c[0], c[1])); });
       pl.ground = function (x, y, r) { return rm.floor(x, y, r); }; pl.fires = rm.items.filter(function (o) { return /fire|cauldron|gwi-flame/.test(o.texture.key); });
     } else if (d.map) { X.map(S, pl); } else {
       var N = GW.North, F = N.layout.farm; F.fields = F.fields.filter(function (f) { return f.id !== 'f2' && f.id !== 'f3'; }); F.scarecrow = [13, 15.6]; pl.north = N;
@@ -94,12 +94,12 @@
   };
   M.exits = function () {                                                              // step on a mat to go through
     var S = this, pl = S.place, on = null; if (!pl || S.lock) return; pl.exits.forEach(function (e) { if (Math.hypot(e.at[0] - S.px, e.at[1] - S.py) < 0.55) on = e; });
-    if (!on) { S.exitOK = true; return; } if (S.exitOK && on.need && !on.need(S.S)) { S.exitOK = false; return U.toast(on.no, 4500); } if (S.exitOK) { sfx('door'); S.goTo(on.to, on.arrive); }
+    if (!on) { S.exitOK = true; return; } if (S.exitOK && on.need && !on.need(S.S)) { S.exitOK = false; return on.secret ? null : U.toast(on.no, 4500); } if (S.exitOK) { sfx('door'); S.goTo(on.to, on.arrive); }
   };
 
   // ------------------------------------------------------------------ the village side: three doors and the windlass
   M.outside = function () {
-    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S); A.make3(S); A.make4(S); A.make5(S); A.make6(S);
+    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S); A.make3(S); A.make4(S); A.make5(S); A.make6(S); A.make7(S);
     d = person(S, 'dunstan'); S.home.dunstan = d; S.shut.add('12,2');
     S.wheels = [[13, 2], [14, 2], [15, 2]].map(function (c) { S.shut.add(k2(c[0], c[1])); return prop(S, c[0], c[1], 'adv-wheel', 'f0', 31 / 36); });
     S.things = S.wheels.map(function (w, i) { return { x: 13 + i, y: 2, tool: true, text: function () { return R.CHAPTERS.quay.live && S.S.ended && !S.S.got.wheel ? 'Turn the wheel' : ''; }, fn: function () { S.turnWheel(i); } }; });
@@ -111,7 +111,8 @@
     var S = this, s = S.S, o = []; Object.keys(S.people).forEach(function (id) { var n = S.people[id]; if (n.want) o.push({ x: n.sp.x, y: n.sp.y - 40, name: n.d.name }); });
     function door(x, y, name) { var p = iso(x, y); o.push({ x: p.x, y: p.y - 30, name: name }); }
     if (!S.place && s.ended) { if (!s.done.castle) door(20, 1, 'Castle'); if (R.CHAPTERS.quay.live && s.got.wheel && !s.done.quay) door(16, 1, 'Side gate'); if (R.CHAPTERS.academy.live && !s.done.academy) door(1, 14, 'Academy'); var nx = X.next(s), w = nx && X.doors[nx]; if (w) door(w[0], w[1], w[2]); }
-    if (S.place && !o.length && !s.done[S.place.chap]) { var c = S.place.chap, n = R.chapterCount(s, c); S.place.exits.forEach(function (e) { if (e.to === 'village') return; var need = Object.keys(ST.CAST).some(function (k) { var d = ST.CAST[k]; return d.area === e.to && (d.item && !s.got[d.item]) || (d.chief === c && n === 3 && FIRST[c] === e.to); }); if (need) door(e.at[0], e.at[1], e.label); }); }
+    if (S.place && !o.length && !s.done[S.place.chap]) { var c = S.place.chap, n = R.chapterCount(s, c); var want = Object.keys(ST.CAST).map(function (k) { return ST.CAST[k]; }).filter(function (d) { return d.item && R.chapterOf(d.item) === c && !s.got[d.item] || d.chief === c && n === 3; }).map(function (d) { return d.area; }), via = {}, q = [[S.place.id, null]], seen = {}, i;
+      seen[S.place.id] = 1; for (i = 0; i < q.length; i++) { if (i && want.indexOf(q[i][0]) >= 0) via[q[i][1].at] = q[i][1]; PLACES[q[i][0]].exits.forEach(function (e) { if (e.to !== 'village' && !seen[e.to] && PLACES[e.to].chap === c && (!e.need || e.need(s))) { seen[e.to] = 1; q.push([e.to, q[i][1] || e]); } }); } Object.keys(via).forEach(function (k) { door(via[k].at[0], via[k].at[1], via[k].label); }); }
     if (S.place && !o.length && s.done[S.place.chap]) { var r = X.route(S); if (r) door(r.at[0], r.at[1], r.label); }
     return o;
   };
@@ -119,7 +120,7 @@
     var S = this, s = S.S, c = S.place && S.place.chap, n, goal, nx = X.next(s), act = ACTS.filter(function (a) { return a.some(function (k) { return live(k) && !s.done[k]; }); })[0] || ACTS.filter(function (a) { return a.some(live); }).pop(); if (!s.ended) return null;
     if (!c) return { icons: act.filter(live).map(function (k) { return { kind: X.icon[k], on: !!s.done[k], name: R.CHAPTERS[k].name }; }), goal: s.done.castle && s.done.quay && s.done.academy ? (nx ? X.lead[nx] : 'Every door is open to you. Wander as you like.') : R.CHAPTERS.academy.live ? 'New doors: castle, side gate, Academy' : 'The castle doors are open' };
     n = R.chapterCount(s, c); var chief = Object.keys(ST.CAST).filter(function (k) { return ST.CAST[k].chief === c; })[0], nm = ST.CAST[chief].name;
-    goal = s.done[c] ? nx && nx !== c ? X.lead[nx] : ST.CARD[c].title + '. Wander as you like.' : n === 3 ? 'Tell ' + nm : !s.met[chief] ? 'Speak with ' + nm : R.CHAPTERS[c].name + ': ' + n + ' of 3';
+    goal = s.done[c] ? nx && nx !== c ? X.lead[nx] : ST.CARD[c].title + '. Wander as you like.' : n === 3 ? 'Tell ' + nm : !s.met[chief] && !ST.CAST[chief].late ? 'Speak with ' + nm : R.CHAPTERS[c].name + ': ' + n + ' of 3';
     return { icons: R.CHAPTERS[c].items.map(function (i) { return { kind: i, on: !!s.got[i], name: ST.ITEMS[i].name }; }), goal: goal };
   };
   M.refreshPlace = function () {

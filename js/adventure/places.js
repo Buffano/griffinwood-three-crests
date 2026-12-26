@@ -33,7 +33,7 @@
     var art = def.paint(), ov = def.overlays ? def.overlays(art) : null, G = L.G(), dark = L.nightOf(t);
     ['bg', 'glow', 'magic'].forEach(function (k) { L.crisp(scene, T0 + k, art[k].c); });
     ['day', 'dusk', 'night', 'shaft'].forEach(function (k) { if (ov) L.crisp(scene, T0 + k, ov[k]); });
-    function add(kind) { return function (px, py, k, f) { var o = note({ kind: kind, x: px, y: py, key: k, frame: f, ox: 0.5, oy: 0.5, sx: 1, sy: 1, depth: 0, alpha: 1, visible: true }); notes.push(o); return o; }; }
+    function add(kind) { return function (px, py, k, f) { var o = note({ kind: kind, x: px, y: py, key: k, frame: f, ox: 0.5, oy: 0.5, sx: 1, sy: 1, depth: 0, alpha: 1, visible: true, dw: 0, dh: 0, flipX: false, angle: 0, blendMode: 0 }); notes.push(o); return o; }; }
     var made = { image: add('image'), sprite: add('image') }, off = function () { return note({}); };
     var fake = { textures: scene.textures, anims: scene.anims, room: [], dyn: [], boxes: null, bubbles: [], people: [], art: art, def: def, T0: T0, A: function (o) { return o; }, add: new Proxy(made, { get: function (q, k) { return q[k] || off; } }),
       frames: function (tx, n, w, h, y0) { for (var i = 0; i < n; i++) if (!tx.has('f' + i)) tx.add('f' + i, 0, i * w, y0 || 0, w, h); return tx; }, depthAt: function (a, b) { return 100 + (a + b) * 10; }, puff: function () {},
@@ -43,6 +43,7 @@
     var out = [], org = { x: x + G.OX * 2, y: y + (G.OY + 8) * 2 };
     function put(k, d, alpha, addMode) { if (!(alpha > 0.01) || !scene.textures.exists(T0 + k)) return null; var im = scene.add.image(x, y, T0 + k).setOrigin(0, 0).setScale(2).setDepth(d).setAlpha(alpha); if (addMode) im.setBlendMode('ADD'); out.push(im); return im; }
     put('bg', -900, 1); var nk = dark.k, dk = dark.dusk || 0; put('day', -899, Math.max(0, 1 - nk - dk)); put('dusk', -898.9, Math.min(1, dk)); put('night', -898.8, nk);
+    ['day', 'dusk', 'night'].forEach(function (k, i) { if (!([1 - nk - dk, Math.min(1, dk), nk][i] > 0.01) && scene.textures.exists(T0 + k)) scene.textures.remove(T0 + k); });      // the light of the other hours is never needed here
     put('shaft', 900010, Math.max(0, 1 - nk - dk), true); put('glow', 900020, 0.25 + 0.6 * nk, true); put('magic', 900021, 0.5, true);
     // furniture tall enough to hide somebody is cut out of the picture and stood up, so people pass behind it
     var own = fake.boxes || [];

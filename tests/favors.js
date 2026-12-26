@@ -1,5 +1,5 @@
 /* node tests/favors.js : side quests, moon pennies and their saves, without a browser. Ends with FAILED []. */
-global.window = global; var R = require('../js/adventure/rules6.js'), bad = []; function ok(n, v) { if (!v) bad.push(n); }
+global.window = global; var R = require('../js/adventure/rules7.js'), bad = []; function ok(n, v) { if (!v) bad.push(n); }
 window.GW = window.GW || {}; window.GW.AdvRules = R; ['story.js', 'story2.js', 'favors.js'].forEach(function (f) { require('../js/adventure/' + f); }); var ST = window.GW.AdvStory;
 var s = R.fresh({ name: 'A' }); s.ended = true; s.crests = { flame: true, stone: true, song: true };
 Object.keys(R.FAVORS).forEach(function (k) {
@@ -8,6 +8,6 @@ Object.keys(R.FAVORS).forEach(function (k) {
   F.steps.forEach(function (st, i) { var again = R.load(JSON.stringify(s)); ok(k + ' saved', again.fav[k] === i + 1); if (st.talk) { s.met[st.talk] = true; t = R.favorTalk(s, st.talk); ok(k + ' step', t && t.to === i + 2); } s.fav[k] = i + 2; });
   t = R.favorTalk(s, F.who); ok(k + ' ends', t && t.to === 99); s.fav[k] = 99; ok(k + ' stays done', !R.favorTalk(s, F.who) || R.favorTalk(s, F.who).k !== k);
 });
-s.pen = R.PENNIES.map(function (p, i) { return i; }); ok('all pennies', R.pennyCount(s) === R.pennyMax() && R.pennyMax() === 32);
-var o = R.load(JSON.stringify(s)); ok('saved all', R.pennyCount(o) === 32); s.pen = [1, 1, 99, -1, 'x']; s.fav = { specs: 7, nope: 1 }; o = R.load(JSON.stringify(s)); ok('odd save', o.pen.join() === '1' && !o.fav.specs && !o.fav.nope);
+s.pen = R.PENNIES.map(function (p, i) { return i; }); ok('all pennies', R.pennyCount(s) === R.pennyMax() && R.pennyMax() === 40);
+var o = R.load(JSON.stringify(s)); ok('saved all', R.pennyCount(o) === 40); s.pen = [1, 1, 99, -1, 'x']; s.fav = { specs: 7, nope: 1 }; o = R.load(JSON.stringify(s)); ok('odd save', o.pen.join() === '1' && !o.fav.specs && !o.fav.nope);
 console.log('FAILED ' + JSON.stringify(bad)); process.exit(bad.length ? 1 : 0);

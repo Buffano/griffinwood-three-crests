@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var ST = window.GW.AdvStory, k;
-  Object.assign(ST.ITEMS, { choir: { name: 'The choir, low to high', who: 'viola' }, bells: { name: 'Five bells up', who: 'toll' }, roses: { name: 'Six content roses', who: 'ambrose' }, guard: { name: 'The changing of the guard', who: 'stern' }, mosaic: { name: 'The keyhole mosaic', who: 'jun' }, guests: { name: 'Four dry guests', who: 'rook' }, rafts: { name: 'The ferry is free', who: 'wenna' }, crabs: { name: 'Not one crab woken', who: 'hob' }, door: { name: 'The sea door', who: 'mari' } });
+  Object.assign(ST.ITEMS, { choir: { name: 'The choir, low to high', who: 'viola' }, bells: { name: 'Five bells up', who: 'toll' }, roses: { name: 'Six content roses', who: 'ambrose' }, guard: { name: 'The changing of the guard', who: 'stern' }, mosaic: { name: 'The keyhole mosaic', who: 'jun' }, guests: { name: 'Four dry guests', who: 'rook' }, rafts: { name: 'The ferry is free', who: 'drizzle' }, crabs: { name: 'Not one crab woken', who: 'hob' }, door: { name: 'The sea door', who: 'mari' } });
   ST.TRICK.heights = { staff: 'Tap the rope with your staff and it swings to your hand.', bow: 'Hook the rope with your bow and pull.', hammer: 'Loop the rope on your hammer and pull.', flute: 'Tuck your flute away and pull with both hands.' };
   Object.assign(ST.CAST, {
     folio: { area: 'heights', name: 'Folio Ashgrove', role: 'Archivist', at: [20, 11], face: 'down', chief: 'heights' },
@@ -13,7 +13,7 @@
     stern: { area: 'crown', name: 'Captain Sternwater', role: 'The Palace Guard', at: [12, 12], face: 'down', item: 'guard' },
     jun: { area: 'crown', name: 'Juniper Mossbottom', role: 'Head gardener', at: [6, 17], face: 'right', item: 'mosaic' },
     rook: { area: 'crown', sheet: 'g2', name: 'Guardswoman Rook', role: 'Minding the umbrella', at: [16, 11], face: 'left', item: 'guests' },
-    wenna: { area: 'sunken', name: 'Captain Wenna Drizzle', role: 'Skipper of the rain ferry', at: [20, 11], face: 'right', item: 'rafts' },
+    drizzle: { area: 'sunken', sheet: 'wenna', name: 'Captain Wenna Drizzle', role: 'Skipper of the rain ferry', at: [20, 11], face: 'right', item: 'rafts' },
     hob: { area: 'sunken', name: 'Old Hob Lowtide', role: 'Lock-keeper', at: [5, 18], face: 'right', item: 'crabs' },
     mari: { area: 'sunken', name: 'Marigold Fathom', role: 'Diver, polisher of lights', at: [12, 3], face: 'right', item: 'door' },
     keeper: { area: 'sunken', name: 'The Duchess', role: 'Keeper of the Level', at: [14, 11], face: 'down', chief: 'sunken', look: { id: 'keeper', style: 'crown', hat: 0xe0bc54, coat: 0x6a3a8a, skin: 0xf0d0b8, hair: 0x2a1a2a, accent: 0xe0bc54, sleeve: 0x6a3a8a, pants: 0x4a2a5a, shoe: 0x2a1a2a } }
@@ -89,17 +89,17 @@
       again: [['keeper', 'The ferry, the crabs and the door. I am not worried. This is simply how my hands are.']],
       finale: [['keeper', 'The door is open. Listen. That is the machine. That is every clock in the Old Quarter and every bell under the canal. And now... the key. Once around. There.'], ['keeper', 'And the Grand Canal runs backwards for a minute, while it settles. You have seen it. That was only ever me.'],
                ['keeper', 'Three hundred years ago, the first Duchess made a bargain with the rain. It might fall here as much as it liked, for ever, so long as somebody never once forgot to turn the key. So we have never forgotten. And we never told anyone, in case they worried.'],
-               ['ondine', 'Well, I\'m worried NOW. I came down with the post. Your Grace, you daft thing. There are four thousand people in this city, and every one of us has got hands.'], ['hob', 'I\'ll do Tuesdays.'], ['mari', 'I\'ll do Wednesdays! I\'m down here anyway!'], ['wenna', 'Thursdays. If I\'m late, I\'ll row.'],
+               ['ondine', 'Well, I\'m worried NOW. I came down with the post. Your Grace, you daft thing. There are four thousand people in this city, and every one of us has got hands.'], ['hob', 'I\'ll do Tuesdays.'], ['mari', 'I\'ll do Wednesdays! I\'m down here anyway!'], ['drizzle', 'Thursdays. If I\'m late, I\'ll row.'],
                ['keeper', 'You would... all... Nobody has ever asked for Tuesdays. I do not know what one does with a Tuesday.'], ['ondine', 'You have it OFF, love. Now, {name}. There\'s one thing left. The canal\'s still running backwards, and you\'ve got a pencil.'],
                ['ondine', 'Whatever you post while it\'s going backwards, it turns up years ago. So write yourself a line. You know the one. "Watch the Grand Canal."']],
       done: [['keeper', 'It is Tuesday. I had a boiled egg, and I looked out of a window. It was glorious.']]
     },
-    wenna: {
-      first: [['wenna', 'Captain Wenna Drizzle, the rain ferry. Unflappable, they call me. I am very nearly flapping. Look at this jam!'],
-              ['wenna', 'Mine\'s the one with the gold flag. She has to get out on the far side, straight ahead. Everybody else has parked like it\'s market day.'],
-              ['wenna', 'Hop on a raft and stand at one end. Punt, and it goes that way, but only along its own length. It\'s shallow, so you can wade between them.']],
-      again: [['wenna', 'Stand at the end you want it to go towards, and punt. Get the gold flag to the far side.']], hint: [['wenna', 'That one, that way. Stand there, and punt.']], reset: [['wenna', 'All back where they were parked. I\'ve got names for some of them, and I\'m not saying what.']],
-      won: [['wenna', 'She\'s out! Look at her go! Well, look at her drift. Same thing, with a flag on.'], ['wenna', 'Griffinwood and back, any time you like. The rain comes as far as the edge of the sky, and then it waves.']], done: [['wenna', 'Sea-sick, never. Rain-sick, only on Tuesdays. And now I hear Tuesdays are taken.']]
+    drizzle: {
+      first: [['drizzle', 'Captain Wenna Drizzle, the rain ferry. Unflappable, they call me. I am very nearly flapping. Look at this jam!'],
+              ['drizzle', 'Mine\'s the one with the gold flag. She has to get out on the far side, straight ahead. Everybody else has parked like it\'s market day.'],
+              ['drizzle', 'Hop on a raft and stand at one end. Punt, and it goes that way, but only along its own length. It\'s shallow, so you can wade between them.']],
+      again: [['drizzle', 'Stand at the end you want it to go towards, and punt. Get the gold flag to the far side.']], hint: [['drizzle', 'That one, that way. Stand there, and punt.']], reset: [['drizzle', 'All back where they were parked. I\'ve got names for some of them, and I\'m not saying what.']],
+      won: [['drizzle', 'She\'s out! Look at her go! Well, look at her drift. Same thing, with a flag on.'], ['drizzle', 'Griffinwood and back, any time you like. The rain comes as far as the edge of the sky, and then it waves.']], done: [['drizzle', 'Sea-sick, never. Rain-sick, only on Tuesdays. And now I hear Tuesdays are taken.']]
     },
     hob: {
       first: [['hob', 'Old Hob Lowtide, lock-keeper. Forty years I\'ve checked the gauges, and forty years they\'ve said the same thing. Lovely, that.'],
