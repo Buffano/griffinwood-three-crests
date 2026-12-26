@@ -325,15 +325,15 @@
     },
     // outline what the button will do; gold signs at the screen's edge for people still waiting
     guide: function () {
-      var S = this, g = !S.lock && !U.busy() ? S.seek() : null, a = S.aim, cam = S.cameras.main, v = cam.worldView, z = cam.zoom, box = document.getElementById('signs'), n = 0, p; a.clear(); U.prompt(g ? g.text : '');
+      var S = this, g = !S.lock && !U.busy() ? S.seek() : null, a = S.aim, cam = S.cameras.main, v = cam.worldView, z = cam.zoom, box = document.getElementById('signs'), q = U.inset(), n = 0, p; a.clear(); U.prompt(g ? g.text : '');
       if (g && (g.aim || g.kind === 'lamp' || g.kind === 'bell' || g.kind === 'stone')) {
         p = iso(g.x, g.y); a.lineStyle(3, 0xffe08a, 0.75 + 0.25 * Math.sin(S.now / 160)); a.strokeEllipse(p.x, p.y, 62, 32);
         if (g.m) { var t = iso(g.m.to[0], g.m.to[1]); a.fillStyle(0xffe08a, 0.55); a.fillPoints([{ x: t.x, y: t.y - 10 }, { x: t.x + 20, y: t.y }, { x: t.x, y: t.y + 10 }, { x: t.x - 20, y: t.y }], true); }
       }
       (S.lock || U.busy() ? [] : S.goals()).forEach(function (m) {
-        var x = (m.x - v.x) * z, y = (m.y - v.y) * z, W = window.innerWidth, H = window.innerHeight; if (x > 20 && x < W - 20 && y > 40 && y < H - 20) return;
+        var x = (m.x - v.x) * z, y = (m.y - v.y) * z, W = window.innerWidth, H = window.innerHeight; if (x > 20 + q[3] && x < W - 20 - q[1] && y > 40 + q[0] && y < H - 20 - q[2]) return;
         var e = box.children[n++] || box.appendChild(document.createElement('div')); if (e.dataset.id !== m.name) { e.dataset.id = m.name; e.textContent = m.name; }
-        e.hidden = false; U.place(e, Math.max(54, Math.min(W - 54, x)), Math.max(W < 700 ? 124 : 96, Math.min(H - (document.body.classList.contains('touch') ? 130 : 40), y)));
+        e.hidden = false; U.place(e, Math.max(54 + q[3], Math.min(W - 54 - q[1], x)), Math.max((W < 700 ? 124 : 96) + q[0], Math.min(H - (document.body.classList.contains('touch') ? 130 : 40) - q[2], y)));
       });
       for (; n < box.children.length; n++) box.children[n].hidden = true;
     },

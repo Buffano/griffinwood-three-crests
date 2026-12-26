@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Griffinwood">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d1630">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <title>Griffinwood: The Three Crests</title>
 <meta name="claude:search" content="A cozy pixel-art adventure game played in the browser. Create a small hero, step off a boat at a castle village, walk around in an isometric view, talk to villagers and solve three puzzles (a ring of lamps, garden stones, singing bellflowers) to open the castle gate. No combat. Similar in feel to classic Zelda villages and Final Fantasy Tactics art.">
 <style>
@@ -94,6 +102,13 @@
     .touch #prompt{max-width:calc(100vw - 140px);white-space:normal}
   }
   @media (max-height:560px){#title{padding:5vh 16px}#banner{top:6%}#toast{top:70px}}
+  /* full screen on a phone: keep clear of the notch and the home bar (all 0px everywhere else) */
+  :root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+  #hud{margin:var(--st) var(--sr) 0 var(--sl)}
+  #toast,#banner{margin-top:var(--st)}
+  #prompt,#b-run,#b-act{margin:0 var(--sr) var(--sb) var(--sl)}
+  #talk{margin-bottom:var(--sb);max-width:calc(100vw - 20px - 2*max(var(--sl),var(--sr)))}
+  .full{border:solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>

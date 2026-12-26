@@ -1,0 +1,14 @@
+{
+  "name": "Griffinwood: The Three Crests",
+  "short_name": "Griffinwood",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#1d1630",
+  "theme_color": "#1d1630",
+  "icons": [
+    { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/icon-540.png", "sizes": "540x540", "type": "image/png" }
+  ]
+}

@@ -94,6 +94,9 @@
   var toastT = 0;
   U.toast = function (text, ms) { var t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 3200); };
   U.prompt = function (text) { var p = $('prompt'), b = $('b-act'); if (p.dataset.t === (text || '')) return; p.dataset.t = text || ''; p.hidden = !text; $('p-text').textContent = text || ''; b.classList.toggle('hot', !!text); };
+  // how far the notch and the home bar reach into the screen: [top, right, bottom, left], measured again when the phone turns
+  var inset = null; U.inset = function () { if (!inset) { var c = getComputedStyle(document.documentElement); inset = ['--st', '--sr', '--sb', '--sl'].map(function (v) { return parseFloat(c.getPropertyValue(v)) || 0; }); } return inset; };
+  window.addEventListener('resize', function () { inset = null; });
   U.place = function (e, x, y) { e.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) translate(-50%,-50%)'; };
   U.banner = function (small, big, ms, done) { var b = $('banner'); $('bn-s').textContent = small; $('bn-b').textContent = big; b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); if (done) done(); }, ms || 2600); };
 
