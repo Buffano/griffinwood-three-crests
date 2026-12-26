@@ -7,7 +7,7 @@
   'use strict';
   var GW = window.GW, R = GW.AdvRules, ST = GW.AdvStory, U = GW.AdvUI, A = GW.AdvArt, P = GW.AdvPlaces, K = GW.AdvKit, M = (GW.AdvChapters = {}), iso = K.iso, depth = K.depth, ring = K.ring, sfx = K.sfx, k2 = R.key;
   var NOTE = [392, 440, 493.9, 587.3, 659.3, 740, 784];
-  R.CHAPTERS.castle.live = true; //@live
+  ['castle', 'quay', 'academy'].forEach(function (c) { R.CHAPTERS[c].live = true; });
 
   var PLACES = {
     royal:   { chap: 'castle', room: 'royal', js: ['interior', 'interior-royal'], t: 0.86, name: 'The Royal Hall', at: [1, 4], face: 'right', shut: [[0, 6], [12, 0]], exits: [{ at: [0, 4], to: 'village', arrive: [20, 2], label: 'Outside' }, { at: [0, 1], to: 'kitchen', arrive: [9, 1], label: 'Kitchen' }, { at: [12, 6], to: 'tower', arrive: [1, 6], label: 'Tower' }] },
@@ -205,7 +205,7 @@
     pl.open = function (a, b) { return ground(a, b) && pl.clearOfGeese(a, b); };
     pl.fits = function (a, b, r) { return fit(a, b, r) && [[-r, -r], [r, -r], [-r, r], [r, r]].every(function (v) { return pl.clearOfGeese(Math.round(a + v[0]), Math.round(b + v[1])); }); };
     pl.rope = S.add.graphics().setDepth(-846); pl.posts = G.posts.map(function (c) { var im = prop(S, c[0], c[1], 'adv-post', 'f0', 18 / 21, 1); im.cell = c; return im; }); p = iso(G.start[0], G.start[1]); pl.first = S.add.image(p.x, p.y - 44, 'adv-mark').setScale(2).setTint(0xfff0a0).setDepth(900130);
-    pl.seek = function (see) { if (S.S.got.goose) return; var far = R.pick('tool', S.S.hero.tool).reach > 1 ? 5.6 : 1.75; O.moves(S.S.hero.tool, Math.round(S.px), Math.round(S.py), z.geese, pl.green).forEach(function (m) { var g = z.geese[m.i]; see(g[0], g[1], far, -0.1, function () { return { kind: 'thing', m: m, aim: true, text: S.S.hero.tool === 'flute' ? 'Call the goose' : 'Shoo the goose', th: { tool: true, fn: function () { S.shoo(m); } } }; }); }); };
+    pl.seek = function (see) { if (S.S.got.goose) return; var far = R.pick('tool', S.S.hero.tool).reach > 1 ? 5.6 : 1.75; O.moves(S.S.hero.tool, Math.round(S.px), Math.round(S.py), z.geese, pl.green).forEach(function (m) { var g = z.geese[m.i]; see(g[0], g[1], far, -0.1 - 0.7 * Math.max(0, Math.hypot(g[0] - S.px, g[1] - S.py) - 1), function () { return { kind: 'thing', m: m, aim: true, text: S.S.hero.tool === 'flute' ? 'Call the goose' : 'Shoo the goose', th: { tool: true, fn: function () { S.shoo(m); } } }; }); }); };
     pl.refresh = function () {
       z.geese.forEach(function (c, i) { var g = pl.geese[i], a = iso(c[0], c[1]); if (g.busy) return; g.setPosition(a.x, a.y).setDepth(depth(c[0], c[1]) + 2.5); g.sh.setPosition(a.x, a.y); }); pl.nests.forEach(function (n, i) { n.setFrame(R.has(z.geese, O.nests[i][0], O.nests[i][1]) >= 0 ? 'f1' : 'f0'); });
       var l = z.garland, done = S.S.got.garland, g = pl.rope; g.clear(); pl.posts.forEach(function (o) { var i = R.has(l, o.cell[0], o.cell[1]); o.setFrame(i >= 0 ? 'f' + (1 + i % 4) : 'f0'); }); pl.first.setVisible(!l.length && !done);
