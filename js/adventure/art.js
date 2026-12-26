@@ -6,7 +6,7 @@
   'use strict';
   var GW = (window.GW = window.GW || {}), A = (GW.AdvArt = {}), K = null;
   A.BELL = [0xf07a8c, 0xf2c04a, 0x62c6a0, 0x7f9cf0];
-  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078 };
+  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078, key: 0xf0c24c, gutter: 0x86d4f8, cake: 0xf6b8cc };
 
   A.hero = function (h) {
     var R = GW.AdvRules, c = R.pick('color', h.color), hr = R.pick('hair', h.hair);
@@ -94,6 +94,9 @@
     if (kind === 'garland') { b.line(4, 5, 9, 8, hi); b.line(10, 8, 15, 5, hi); b.rows(7, [[5, 6], [5, 6]], c); b.rows(9, [[9, 10], [9, 10]], lit ? 0xf2c04a : c); b.rows(7, [[13, 14], [13, 14]], lit ? 0x62c6a0 : c); }
     if (kind === 'echo') { b.rows(4, [[6, 7], [5, 8], [6, 7], [5, 8], [5, 8], [5, 8], [6, 7]], c); b.rows(4, [[12, 13], [11, 14], [12, 13], [11, 14], [11, 14], [11, 14], [12, 13]], hi); }
     if (kind === 'rune') { b.vline(8, 3, 12, c); b.line(8, 3, 12, 6, c); b.line(12, 6, 8, 8, c); b.line(8, 8, 12, 12, c); b.px(8, 3, hi); b.px(8, 8, hi); }
+    if (kind === 'key') { b.rows(4, [[5, 8], [4, 9], [4, 5], [4, 5], [4, 9], [5, 8]], c); b.rect(8, 6, 1, 2, c); b.hline(6, 9, 15, hi); b.hline(7, 9, 15, c); b.rect(13, 8, 1, 2, c); b.rect(15, 8, 1, 2, c); }
+    if (kind === 'gutter') { b.rows(3, [[9, 10], [9, 10], [8, 11], [7, 12], [7, 12], [6, 13], [6, 13], [7, 12], [8, 11]], c); b.pxs([[8, 7], [8, 8], [9, 9]], hi); }
+    if (kind === 'cake') { b.rows(6, [[5, 14], [4, 15], [4, 15], [4, 15], [4, 15], [4, 15]], c); b.hline(8, 4, 15, hi); b.rect(9, 3, 2, 2, lit ? 0xd9483f : c); b.hline(5, 6, 13, hi); }
     if (kind === 'book') { b.rows(4, [[4, 8], [4, 9], [4, 9], [4, 9], [4, 9], [4, 9], [5, 9]], c); b.rows(4, [[11, 15], [10, 15], [10, 15], [10, 15], [10, 15], [10, 15], [10, 14]], hi); }
   }
   A.kit = { tex: tex, diamond: diamond, diamondLine: diamondLine, soft: soft, buf: buf };

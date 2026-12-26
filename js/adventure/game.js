@@ -26,7 +26,7 @@
   }
 
   GW.AdvKit = { iso: iso, depth: depth, org: function (o) { ORG = { x: o.x, y: o.y }; }, ring: ring, sfx: sfx, store: store };
-  GW.AdvPlaces.load(['adventure/chapters'], boot, function () { document.getElementById('load').textContent = 'Something did not load. Please refresh the page.'; });
+  GW.AdvPlaces.load(['adventure/chapters', 'adventure/chapter5'], boot, function () { document.getElementById('load').textContent = 'Something did not load. Please refresh the page.'; });
 
   function boot() {
   // the village as it is, with the lawn by the castle wall cleared for Marjorie's stones
@@ -144,7 +144,7 @@
       var n = R.crestCount(s); Object.keys(ST.PEOPLE).forEach(function (id) { var p = S.home[id], c = p.d.crest; p.want = !s.ended && (c ? !s.crests[c] && (!!s.met.knight || n > 0) : id === 'knight' && ((!s.met.knight && !n) || n === 3)); });
     },
     setStone: function (n) { var b = this.S.stones[n], p = iso(b[0], b[1]); this.stones[n].setPosition(p.x, p.y).setDepth(depth(b[0], b[1]) + 2); },
-    put: function () { var S = this, p = iso(S.px, S.py), z = S.hop || 0; S.hero.setPosition(p.x, p.y + 4 - z).setDepth(depth(S.px, S.py) + 4.5); S.heroSh.setPosition(p.x, p.y); S.heroGlow.setPosition(p.x + 10, p.y - 38).setAlpha(S.S.hero.tool === 'staff' ? Math.max(0, S.t - 0.6) * 1.9 : 0); },
+    put: function () { var S = this, p = iso(S.px, S.py), z = S.hop || 0, up = S.place && S.place.lift ? S.place.lift(S.px, S.py) : 0; S.hero.setPosition(p.x, p.y + 4 - z - up).setDepth(depth(S.px, S.py) + 4.5 + (up ? 8 : 0)); S.heroSh.setPosition(p.x, p.y - up); S.heroGlow.setPosition(p.x + 10, p.y - 38).setAlpha(S.S.hero.tool === 'staff' ? Math.max(0, S.t - 0.6) * 1.9 : 0); },
 
     // ---------------------------------------------------------------- talking
     who: function (id) { var d = ST.PEOPLE[id] || ST.CAST[id]; return { name: d.name, role: d.role, paint: d.paint, ch: d.look || GW.Sprites.CHARACTERS.filter(function (c) { return c.id === id; })[0] }; },

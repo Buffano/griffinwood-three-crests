@@ -19,13 +19,17 @@
     charms:  { chap: 'academy', room: 'class-charms', js: ['interior', 'interior-classrooms'], t: 0.42, name: 'Charms', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [3, 5], label: 'Hall' }] },
     runes:   { chap: 'academy', room: 'class-runes', js: ['interior', 'interior-classrooms2'], t: 0.42, name: 'Runes and Riddles', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [10, 6], label: 'Hall' }] }
   };
-  M.PLACES = PLACES;
-  var FIRST = { castle: 'royal', quay: 'quay', academy: 'hall' };
+  var NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], X = { hint: {}, reset: {}, finale: {} };      // X: what later chapter files plug in
+  M.PLACES = PLACES; M.EXTRA = X;
+  var FIRST = { castle: 'royal', quay: 'quay', academy: 'hall', canal: 'canal' };
 
   // ------------------------------------------------------------------ coming and going
   function person(S, id, pl) {
     var d = ST.CAST[id], p = iso(d.at[0], d.at[1]), key = 'gw-char-' + id, look;
-    if (d.look) { d.look.id = id; GW.Sprites.build(S, d.look); }
+    if (pl && pl.sheet) {
+      key = pl.sheet(id); ['down', 'up', 'left', 'right'].forEach(function (f) { if (!S.anims.exists(id + '-idle-' + f)) S.anims.create({ key: id + '-idle-' + f, frames: [0, 1, 0, 2].map(function (n) { return { key: key, frame: 'idle-' + f + '-' + n }; }), frameRate: 2, repeat: -1 }); });
+      d.paint = function (cv) { var g = cv.getContext('2d'), fr = S.textures.getFrame(key, 'idle-down-0'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(fr.source.image, fr.cutX, fr.cutY, 26, 36, 0, 0, 26, 36); };
+    } else if (d.look) { d.look.id = id; GW.Sprites.build(S, d.look); }
     else {
       Object.keys(P._defs).forEach(function (r) { (P._defs[r].people || []).forEach(function (q) { if (q.look.key === (d.room || id)) look = q.look; }); }); key = 'gwi-p-' + look.key; var L = GW.Interior._lib, sh = L.paintPerson(look), tx = L.crisp(S, key, sh.c);
       Object.keys(sh.frames).forEach(function (f) { var o = sh.frames[f]; o.list.forEach(function (fr) { if (!tx.has(fr.n)) tx.add(fr.n, 0, fr.x, fr.y, 26, 36); }); if (f.indexOf('idle') === 0 && !S.anims.exists(id + '-' + f)) S.anims.create({ key: id + '-' + f, frames: o.seq.map(function (i) { return { key: key, frame: o.list[i].n }; }), frameRate: o.fps, repeat: -1 }); });
@@ -43,7 +47,7 @@
     if (d.room) {
       var rm = (pl.room = P.room(S, d.room, 60000 + i * 3000, 0, d.t)); pl.org = rm.org; pl.box = rm.box; (d.shut || []).forEach(function (c) { pl.block.add(k2(c[0], c[1])); });
       pl.ground = function (x, y, r) { return rm.floor(x, y, r); }; pl.fires = rm.items.filter(function (o) { return /fire|cauldron|gwi-flame/.test(o.texture.key); });
-    } else {
+    } else if (d.map) { X.map(S, pl); } else {
       var N = GW.North, F = N.layout.farm; F.fields = F.fields.filter(function (f) { return f.id !== 'f2' && f.id !== 'f3'; }); F.scarecrow = [13, 15.6]; pl.north = N;
       N.install(S, { getTime: function () { return pl.t; }, onInfo: function () {} }); N._state().zones.length = 0;
       var b = N.world.blocked; pl.org = N.world.offset; pl.box = { x: pl.org.x - 700, y: -300, w: 1700, h: 1330 }; pl.ground = function (x, y, r) { return [[-r, -r], [r, -r], [-r, r], [r, r]].every(function (q) { return pl.cell(Math.round(x + q[0]), Math.round(y + q[1])); }); };
@@ -53,7 +57,7 @@
     K.org(pl.org); pl.open = function (x, y) { return !pl.block.has(k2(x, y)) && pl.ground(x, y, 0.29); };
     pl.fits = function (x, y, r) { return pl.ground(x, y, r) && !pl.block.has(k2(Math.round(x - r), Math.round(y - r))) && !pl.block.has(k2(Math.round(x + r), Math.round(y - r))) && !pl.block.has(k2(Math.round(x - r), Math.round(y + r))) && !pl.block.has(k2(Math.round(x + r), Math.round(y + r))); };
     Object.keys(ST.CAST).forEach(function (c) { if (ST.CAST[c].area === id) { pl.people[c] = person(S, c, pl); pl.block.add(k2(ST.CAST[c].at[0], ST.CAST[c].at[1])); } });
-    d.exits.forEach(function (e) { var p = iso(e.at[0], e.at[1]); flat(S, e.at[0], e.at[1], 'adv-mat').setDepth(-700); label(S, p.x, p.y - 26, e.label); pl.exits.push(e); });
+    d.exits.forEach(function (e) { var p = iso(e.at[0], e.at[1]); var im = flat(S, e.at[0], e.at[1], 'adv-mat').setDepth(-700), tx = label(S, p.x, p.y - 26, e.label); if (e.need) pl.gates = (pl.gates || []).concat(function () { var y = e.need(S.S); im.setAlpha(y ? 1 : 0.45); tx.setAlpha(y ? 1 : 0.6); }); pl.exits.push(e); });
     if (SET[id]) SET[id].call(S, pl); return pl;
   };
   M.goTo = function (id, at, done) {
@@ -63,15 +67,15 @@
       S.leavePlace(); S.place = pl; K.org(pl ? pl.org : { x: 0, y: 0 }); S.people = pl ? pl.people : S.home; S.tall = pl ? pl.tall || [] : S.homeTall; S.S.area = id; at = at || (d ? d.at : [20, 2]); S.px = at[0]; S.py = at[1]; S.S.pos = at.slice(); S.dir = d ? d.face : 'down'; S.crumbs = [];
       if (S.chick) { S.chick.gx = S.px; S.chick.gy = S.py; } if (d && d.chap !== 'castle') S.S.day = true; else if (d) S.S.day = false;
       if (pl && pl.north) { pl.north._state().moving = false; pl.north.enter({ via: 'gate', fade: false }); GW.World.setDaylight(S, pl.t); S.t = pl.t; } else S.setTime(true);
-      S.refresh(true); S.put(); S.frame(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); cam.centerOn(S.hero.x, S.hero.y - 44); K.store(S.S); cam.fadeIn(300, 29, 22, 48); S.exitOK = false;
+      if (X.arrive) X.arrive(S, id); S.refresh(true); S.put(); S.frame(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); cam.centerOn(S.hero.x, S.hero.y - 44); K.store(S.S); cam.fadeIn(300, 29, 22, 48); S.exitOK = false;
       var c = d && d.chap, open = function () { S.lock--; if (done) done(); };
-      if (c && !S.S.met['in-' + c]) { S.S.met['in-' + c] = true; K.store(S.S); U.banner('Chapter ' + ['', 'one', 'two', 'three', 'four'][R.CHAPTERS[c].n], R.CHAPTERS[c].name, 2300, open); } else { if (d) U.toast(d.name, 1600); open(); }
+      if (c && !S.S.met['in-' + c]) { S.S.met['in-' + c] = true; K.store(S.S); U.banner('Chapter ' + NUM[R.CHAPTERS[c].n], R.CHAPTERS[c].name, 2300, open); } else { if (d) U.toast(d.name, 1600); open(); }
     }
     function fail() { S.lock--; cam.fadeIn(200, 29, 22, 48); U.toast('That door is stuck just now. Check your connection and try again.', 5000); }
     S.time.delayedCall(240, function () { if (!isIn) return swap(); if (d.room) P.load(['interior'], function () { P.hook(); P.load(d.js, swap, fail); }, fail); else P.load(d.js, swap, fail); });
   };
   M.leavePlace = function () {
-    var S = this, pl = S.place; if (S.flame) S.snuff(true); if (S.carry) { S.S.pz.supper[S.S.pz.supper.indexOf(null)] = S.carry.dish; S.carry.im.destroy(); S.carry = null; } if (S.ghost) S.echoOff();
+    var S = this, pl = S.place; if (X.leave) X.leave(S); if (S.flame) S.snuff(true); if (S.carry) { S.S.pz.supper[S.S.pz.supper.indexOf(null)] = S.carry.dish; S.carry.im.destroy(); S.carry = null; } if (S.ghost) S.echoOff();
     if (pl && pl.north) { pl.north._state().moving = false; pl.north.leave({ fade: false }); }
   };
   M.frame = function () {                                                              // keep the camera inside the place; centre it when the place is smaller than the window
@@ -79,41 +83,42 @@
   };
   M.exits = function () {                                                              // step on a mat to go through
     var S = this, pl = S.place, on = null; if (!pl || S.lock) return; pl.exits.forEach(function (e) { if (Math.hypot(e.at[0] - S.px, e.at[1] - S.py) < 0.55) on = e; });
-    if (!on) { S.exitOK = true; return; } if (S.exitOK) { sfx('door'); S.goTo(on.to, on.arrive); }
+    if (!on) { S.exitOK = true; return; } if (S.exitOK && on.need && !on.need(S.S)) { S.exitOK = false; return U.toast(on.no, 4500); } if (S.exitOK) { sfx('door'); S.goTo(on.to, on.arrive); }
   };
 
   // ------------------------------------------------------------------ the village side: three doors and the windlass
   M.outside = function () {
-    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S);
+    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S); A.make3(S);
     d = person(S, 'dunstan'); S.home.dunstan = d; S.shut.add('12,2');
     S.wheels = [[13, 2], [14, 2], [15, 2]].map(function (c) { S.shut.add(k2(c[0], c[1])); return prop(S, c[0], c[1], 'adv-wheel', 'f0', 31 / 36); });
     S.things = S.wheels.map(function (w, i) { return { x: 13 + i, y: 2, tool: true, text: function () { return R.CHAPTERS.quay.live && S.S.ended && !S.S.got.wheel ? 'Turn the wheel' : ''; }, fn: function () { S.turnWheel(i); } }; });
     S.things.push({ x: 16, y: 0.3, max: 1.9, bias: -0.3, text: function () { return S.S.ended ? 'Go through the side gate' : ''; }, fn: function () { if (!R.CHAPTERS.quay.live) return U.toast('The drawbridge is up. Dunstan is working on it, so come back soon.'); if (!S.S.got.wheel) { sfx('close'); return U.toast('The drawbridge is stuck up. Dunstan is just along the wall, looking at the wheels.', 4200); } sfx('door'); S.goTo('quay'); } });
+    if (X.outside) X.outside(S);
     S.things.push({ x: 0.2, y: 14, max: 2, bias: -0.3, text: function () { return S.S.ended ? 'Enter the Academy' : ''; }, fn: function () { if (!R.CHAPTERS.academy.live) return U.toast('A note on the door: "Term starts soon."'); sfx('door'); S.goTo('hall'); } });
   };
   M.goals = function () {                                                              // who or what the gold signs point to
     var S = this, s = S.S, o = []; Object.keys(S.people).forEach(function (id) { var n = S.people[id]; if (n.want) o.push({ x: n.sp.x, y: n.sp.y - 40, name: n.d.name }); });
     function door(x, y, name) { var p = iso(x, y); o.push({ x: p.x, y: p.y - 30, name: name }); }
-    if (!S.place && s.ended) { if (!s.done.castle) door(20, 1, 'Castle'); if (R.CHAPTERS.quay.live && s.got.wheel && !s.done.quay) door(16, 1, 'Side gate'); if (R.CHAPTERS.academy.live && !s.done.academy) door(1, 14, 'Academy'); }
+    if (!S.place && s.ended) { if (!s.done.castle) door(20, 1, 'Castle'); if (R.CHAPTERS.quay.live && s.got.wheel && !s.done.quay) door(16, 1, 'Side gate'); if (R.CHAPTERS.academy.live && !s.done.academy) door(1, 14, 'Academy'); if (s.done.castle && s.done.quay && s.done.academy && !s.done.canal) door(1, 19, 'West Gate'); }
     if (S.place && !o.length && !s.done[S.place.chap]) { var c = S.place.chap, n = R.chapterCount(s, c); S.place.exits.forEach(function (e) { if (e.to === 'village') return; var need = Object.keys(ST.CAST).some(function (k) { var d = ST.CAST[k]; return d.area === e.to && (d.item && !s.got[d.item]) || (d.chief === c && n === 3 && FIRST[c] === e.to); }); if (need) door(e.at[0], e.at[1], e.label); }); }
     return o;
   };
   M.view = function () {
     var S = this, s = S.S, c = S.place && S.place.chap, n, goal; if (!s.ended) return null;
-    if (!c) return { icons: Object.keys(R.CHAPTERS).map(function (k) { return { kind: { castle: 'supper', quay: 'goose', academy: 'book' }[k], on: !!s.done[k], name: R.CHAPTERS[k].name }; }), goal: s.done.castle && s.done.quay && s.done.academy ? 'Every door is open to you. Wander as you like.' : R.CHAPTERS.academy.live ? 'New doors: castle, side gate, Academy' : 'The castle doors are open' };
+    if (!c) return { icons: Object.keys(R.CHAPTERS).map(function (k) { return { kind: { castle: 'supper', quay: 'goose', academy: 'book', canal: 'gutter' }[k], on: !!s.done[k], name: R.CHAPTERS[k].name }; }), goal: s.done.castle && s.done.quay && s.done.academy ? (s.done.canal ? 'Every door is open to you. Wander as you like.' : 'The West Gate is open. Velmarrow is that way.') : R.CHAPTERS.academy.live ? 'New doors: castle, side gate, Academy' : 'The castle doors are open' };
     n = R.chapterCount(s, c); var chief = Object.keys(ST.CAST).filter(function (k) { return ST.CAST[k].chief === c; })[0], nm = ST.CAST[chief].name;
     goal = s.done[c] ? ST.CARD[c].title + '. Wander as you like.' : n === 3 ? 'Tell ' + nm : !s.met[chief] ? 'Speak with ' + nm : R.CHAPTERS[c].name + ': ' + n + ' of 3';
     return { icons: R.CHAPTERS[c].items.map(function (i) { return { kind: i, on: !!s.got[i], name: ST.ITEMS[i].name }; }), goal: goal };
   };
   M.refreshPlace = function () {
     var S = this, s = S.S, pl = S.place; Object.keys(S.people).forEach(function (id) { var d = ST.CAST[id], n = S.people[id]; if (!d) return; var c = d.item ? R.chapterOf(d.item) : d.chief; if (!pl) { var on = s.ended && R.CHAPTERS.quay.live; n.sp.setVisible(on); n.sh.setVisible(on); n.off = !on; } n.want = !n.off && !!c && !s.done[c] && (d.item ? !s.got[d.item] : !s.met[id] || R.chapterCount(s, c) === 3); });
-    if (!pl) S.wheels.forEach(function (w, i) { w.setFrame('f' + (s.got.wheel ? 0 : s.pz.wheels[i])); }); else if (pl.refresh) pl.refresh();
+    if (!pl) S.wheels.forEach(function (w, i) { w.setFrame('f' + (s.got.wheel ? 0 : s.pz.wheels[i])); }); else { if (pl.refresh) pl.refresh(); (pl.gates || []).forEach(function (f) { f(); }); }
   };
 
   // ------------------------------------------------------------------ talking
   M.talkCast = function (id) {
     var S = this, s = S.S, d = ST.CAST[id], T = ST[id], it = d.item, c = d.chief || (it && R.chapterOf(it)) || (S.place && S.place.chap); function met() { s.met[id] = true; S.refresh(); K.store(s); }
-    if (d.chief && !s.done[c] && R.chapterCount(s, c) === 3) return S.finish(c, T);
+    if (d.chief && !s.done[c] && R.chapterCount(s, c) === 3) return S.finish(c, T); if (S.place && S.place.talk && S.place.talk(id)) return;
     if (it ? s.got[it] : s.done[c]) return S.say(T.done, met);
     if (!s.met[id]) return S.say(T.first, function () { met(); if (it === 'rune') S.ask(); });
     if (!it) return S.say(T.again, met);
@@ -124,6 +129,7 @@
   M.mark = function (im, x, y) { var S = this; if (x != null) S.hint(x, y); if (im) { S.spark(im.x, im.y - 34, 0xfff0a0, 18); im.setTint(0xffe9a0); S.time.delayedCall(7000, function () { if (im.active) im.clearTint(); }); } };
   M.hintFor = function (it) {
     var S = this, z = S.S.pz, pl = S.place, T = ST[ST.ITEMS[it].who], a, go = function (f, l) { S.say(l || T.hint, f); }, here = [Math.round(S.px), Math.round(S.py)];
+    if (X.hint[it]) return X.hint[it](S);
     if (it === 'candle') { a = R.Candles.next(z.candles, function (x, y) { return pl.open(x, y); }, R.reach(S.S)); if (a) go(function () { var c = R.Candles.STANDS[a.to], i = R.has(R.Candles.STANDS, a.from[0], a.from[1]), p = iso(a.from[0], a.from[1]); S.mark(i >= 0 ? pl.candles[i] : null, c[0], c[1]); if (i < 0) S.spark(p.x, p.y - 10, 0xffb060, 24); pl.way = { cells: a.path, until: S.now + 9000 }; }); }
     if (it === 'supper') { var r = R.Supper.check(z.supper), bad = r.indexOf(false); go(null, [['hettie', z.supper.indexOf(null) >= 0 ? 'Put that dish down first, love, and I\'ll have a look.' : 'Well, ' + (r.filter(Boolean).length ? r.map(function (v, i) { return v ? T.right[i] : ''; }).filter(Boolean).slice(0, 2).join(', and ') + '. But ' : 'it\'s a start. ') + T.wrong[bad] + '.']]); }
     if (it === 'star') { a = R.Beam.solve(z.beam); go(function () { S.mark(pl.mirrors[a[0]], R.Beam.MIRRORS[a[0]][0], R.Beam.MIRRORS[a[0]][1]); }); }
@@ -134,7 +140,7 @@
     if (it === 'book') { a = R.Shelf.solve(z.shelf); go(function () { S.mark(pl.books[a[0]], 7, 1 + a[0]); }); }
   };
   M.resetFor = function (it) {
-    var S = this, z = S.S.pz, f = R.start2(); sfx('pop'); if (it === 'goose') { z.geese = f.geese; if (!S.place.open(Math.round(S.px), Math.round(S.py)) || R.has(z.geese, Math.round(S.px), Math.round(S.py)) >= 0) { S.px = 20; S.py = 18; } } if (it === 'garland') z.garland = []; if (it === 'echo') S.echoOff(); K.store(S.S); S.refresh(true);
+    var S = this, z = S.S.pz, f = R.start2(); sfx('pop'); if (it === 'goose') { z.geese = f.geese; if (!S.place.open(Math.round(S.px), Math.round(S.py)) || R.has(z.geese, Math.round(S.px), Math.round(S.py)) >= 0) { S.px = 20; S.py = 18; } } if (it === 'garland') z.garland = []; if (it === 'echo') S.echoOff(); if (X.reset[it]) X.reset[it](S); K.store(S.S); S.refresh(true);
   };
   M.winItem = function (it, x, y, after) {
     var S = this, s = S.S, cam = S.cameras.main; s.got[it] = true; S.lock++; K.store(s); sfx('fanfare'); S.hintRing.setVisible(false); S.spark(x, y - 40, A.CREST[it], 30); S.refresh();
@@ -142,15 +148,15 @@
     S.time.delayedCall(700, function () { U.banner('Well done', ST.ITEMS[it].name, 2100, function () { im.destroy(); gl.destroy(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); S.lock--; S.say(ST[ST.ITEMS[it].who].won, function () { s.met[ST.ITEMS[it].who] = true; S.refresh(); K.store(s); if (after) after(); else if (R.chapterCount(s, R.chapterOf(it)) === 3) U.toast(S.view().goal + '.', 5000); }); }); });
   };
   M.finish = function (c, T) {
-    var S = this, s = S.S, cam = S.cameras.main; S.say(T.finale, function () {
+    var S = this, s = S.S, cam = S.cameras.main; if (X.finale[c]) X.finale[c](S, S.place); S.say(T.finale, function () {
       S.lock++; s.done[c] = true; K.store(s); sfx('fanfare'); S.refresh(); if (S.place.feast) S.tweens.add({ targets: S.place.feast, alpha: 1, duration: 900 });
       for (var i = 0; i < (S.place.north ? 9 : 5); i++) S.time.delayedCall(300 + i * 380, function () { S.firework(); });
-      U.banner('Chapter ' + ['', 'one', 'two', 'three', 'four'][R.CHAPTERS[c].n] + ' complete', R.CHAPTERS[c].name, 3200, function () { S.lock--; var all = s.done.castle && s.done.quay && s.done.academy, card = ST.CARD[c]; function show(k, next) { U.ending(s, { stay: next || function () {}, fresh: S.fresh }, { title: k.title, line: k.line.replace('{name}', s.hero.name) }); } show(card, all ? function () { show(ST.CARD.all); } : null); void cam; });
+      U.banner('Chapter ' + NUM[R.CHAPTERS[c].n] + ' complete', R.CHAPTERS[c].name, 3200, function () { S.lock--; var all = c !== 'canal' && s.done.castle && s.done.quay && s.done.academy, card = ST.CARD[c]; function show(k, next) { U.ending(s, { stay: next || function () {}, fresh: S.fresh }, { title: k.title, line: k.line.replace('{name}', s.hero.name) }); } show(card, all ? function () { show(ST.CARD.all); } : null); void cam; });
     });
   };
 
   // ------------------------------------------------------------------ the puzzles, place by place
-  var SET = {};
+  var SET = (M.SET = {});
   SET.royal = function (pl) {
     var S = this, C = R.Candles, z = S.S.pz, rm = pl.room; pl.feast = rm.items.filter(function (o) { return o.texture.key === 'gwi-royal-feast'; })[0];
     if (!pl.feast && S.textures.exists('gwi-royal-feast')) pl.feast = S.add.image(rm.x, rm.y, 'gwi-royal-feast').setOrigin(0, 0).setScale(2).setDepth(52.4); if (pl.feast) pl.feast.setAlpha(S.S.done.castle ? 1 : 0);
