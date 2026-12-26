@@ -6,7 +6,7 @@
   'use strict';
   var GW = (window.GW = window.GW || {}), A = (GW.AdvArt = {}), K = null;
   A.BELL = [0xf07a8c, 0xf2c04a, 0x62c6a0, 0x7f9cf0];
-  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078, key: 0xf0c24c, gutter: 0x86d4f8, cake: 0xf6b8cc };
+  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078, key: 0xf0c24c, gutter: 0x86d4f8, cake: 0xf6b8cc, water: 0x7cc4e8, books: 0xd98a5a, hours: 0xf2d27a };
 
   A.hero = function (h) {
     var R = GW.AdvRules, c = R.pick('color', h.color), hr = R.pick('hair', h.hair);
@@ -96,6 +96,9 @@
     if (kind === 'rune') { b.vline(8, 3, 12, c); b.line(8, 3, 12, 6, c); b.line(12, 6, 8, 8, c); b.line(8, 8, 12, 12, c); b.px(8, 3, hi); b.px(8, 8, hi); }
     if (kind === 'key') { b.rows(4, [[5, 8], [4, 9], [4, 5], [4, 5], [4, 9], [5, 8]], c); b.rect(8, 6, 1, 2, c); b.hline(6, 9, 15, hi); b.hline(7, 9, 15, c); b.rect(13, 8, 1, 2, c); b.rect(15, 8, 1, 2, c); }
     if (kind === 'gutter') { b.rows(3, [[9, 10], [9, 10], [8, 11], [7, 12], [7, 12], [6, 13], [6, 13], [7, 12], [8, 11]], c); b.pxs([[8, 7], [8, 8], [9, 9]], hi); }
+    if (kind === 'water') { b.rows(5, [[4, 15], [4, 15], [5, 14], [6, 13], [8, 11]], c); b.hline(5, 5, 14, hi); b.vline(9, 10, 13, c); b.hline(3, 7, 7, hi); b.hline(2, 11, 11, hi); }
+    if (kind === 'books') { b.rect(4, 9, 12, 3, c); b.hline(9, 5, 15, hi); b.rect(5, 5, 10, 3, c); b.hline(5, 6, 14, hi); b.hline(3, 7, 12, c); }
+    if (kind === 'hours') { b.rows(3, [[8, 11], [6, 13], [5, 14], [5, 14], [5, 14], [5, 14], [6, 13], [8, 11]], c); b.vline(9, 4, 7, 0x3a2c50); b.hline(7, 9, 12, 0x3a2c50); }
     if (kind === 'cake') { b.rows(6, [[5, 14], [4, 15], [4, 15], [4, 15], [4, 15], [4, 15]], c); b.hline(8, 4, 15, hi); b.rect(9, 3, 2, 2, lit ? 0xd9483f : c); b.hline(5, 6, 13, hi); }
     if (kind === 'book') { b.rows(4, [[4, 8], [4, 9], [4, 9], [4, 9], [4, 9], [4, 9], [5, 9]], c); b.rows(4, [[11, 15], [10, 15], [10, 15], [10, 15], [10, 15], [10, 15], [10, 14]], hi); }
   }

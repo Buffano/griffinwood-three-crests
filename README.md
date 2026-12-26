@@ -8,7 +8,7 @@ Phaser 3.80.1 (loaded from cdnjs), plain `<script>` files, no build step.
 - `js/adventure/rules.js`, `story.js`: puzzles, saves and words, with no drawing code, so a sequel in another engine can reuse them
 - `js/adventure/art.js`, `ui.js`, `game.js`: this game's props, page and Phaser scene
 - `js/adventure/rules2.js`, `story2.js`, `art2.js`: the same three parts for the later chapters
-- `js/adventure/rules3.js`, `story3.js`, `art3.js`, `chapter5.js`: Velmarrow, from the west road on
+- `js/adventure/rules3.js`, `story3.js`, `art3.js`, `chapter5.js`: the west road and the Grand Canal; `rules4.js`, `story4.js`, `art4.js`, `chapter6.js`: the Old Quarter
 - `js/westroad*.js`, `roadtrip.js`, `canal.js`, `oldquarter.js`, `heights.js`, `crown.js`, `sunken.js`, `velmarrow-art.js`: the road and city maps, copied from Griffinwood Village (the last four districts are waiting for their chapters)
 - `js/adventure/favors.js`: side quests, moon pennies and the favor list
 - `js/adventure/places.js`, `chapters.js`: loads a room when you first walk in; doors, people and the later puzzles

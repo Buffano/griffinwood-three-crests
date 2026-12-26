@@ -7,7 +7,7 @@
   function hasKey(s) { return !!s.got.key; } function sailed(s) { return !!s.met.ferry; }
   Object.assign(M.PLACES, {
     road: { chap: 'canal', map: 'Road', js: ART.concat('westroad'), t: 0.38, name: 'The West Road', at: [26, 4], face: 'left', exits: [{ at: [28, 3], to: 'village', arrive: [2, 19], label: 'Griffinwood' }, { at: [1, 15], to: 'canal', arrive: [27, 5], label: 'Velmarrow', need: hasKey, no: 'The barrier is down and locked. The Sorry Lot have the key.' }] },
-    canal: { chap: 'canal', map: 'Canal', js: ART.concat('canal'), t: 0.42, name: 'The Grand Canal', at: [27, 5], face: 'left', exits: [{ at: [28, 5], to: 'road', arrive: [3, 15], label: 'West road' }, { at: [19, 21], to: 'quay', arrive: [2, 11], label: 'Rain ferry' }] }
+    canal: { chap: 'canal', map: 'Canal', js: ART.concat('canal'), t: 0.42, name: 'The Grand Canal', at: [27, 5], face: 'left', exits: [{ at: [28, 5], to: 'road', arrive: [3, 15], label: 'West road' }, { at: [19, 21], to: 'quay', arrive: [2, 11], label: 'Rain ferry' }, { at: [1, 12], to: 'oldq', arrive: [27, 10], label: 'Old Quarter', need: function (s) { return !!s.done.canal; }, no: 'The lane to the Old Quarter is flooded. They\'re bailing it out while you help here.' }] }
   });
   M.PLACES.quay.exits.push({ at: [1, 11], to: 'canal', arrive: [19, 20], label: 'Rain ferry', need: sailed, no: 'The rain ferry sails to Velmarrow. You have to be known there first, and the west road goes all the way.' });
 
@@ -26,20 +26,21 @@
       deck: function (x, y) { return y > 6.6 && y < 7.45 && x > 12 && x < 18 ? ['heron', (x - 12) / 6] : y > 18.15 && y < 19.4 && x > 12 && x < 18 ? ['dry', (x - 12) / 6] : x > 5.55 && x < 6.45 && y > 13.6 && y < 16.4 ? ['second', (y - 13.6) / 2.8] : null; },
       lift: function (x, y) { var d = this.deck(x, y); return d ? 2 * (6 + (d[0] === 'heron' ? 9 : 6) * Math.sin(d[1] * Math.PI)) : 0; } }
   };
-  M.MAPS = MAPS;
+  M.MAPS = MAPS; X.ART = ART;
   // an outdoor map from the village game: its scenery stays, its own townsfolk step aside for ours
   X.map = function (S, pl) {
-    var d = pl.def, m = MAPS[d.map], N = GW[d.map], st, keep = d.keep || []; GW.RoadTrip.tidySoon = function () {}; if (m.prep) m.prep(N); N.install(S, { getTime: function () { return pl.t; }, isFound: function () { return false; }, onEgg: function () {}, onSight: function () {}, onInfo: function () {} }); N._build(); st = N._state(); st.zones.length = 0;
+    var d = pl.def, m = MAPS[d.map], N = GW[d.map], st, keep = d.keep || []; GW.RoadTrip.tidySoon = function () {}; if (m.prep) m.prep(N, S); N.install(S, { getTime: function () { return pl.t; }, isFound: function () { return false; }, onEgg: function () {}, onSight: function () {}, onInfo: function () {} }); N._build(); st = N._state(); st.zones.length = 0;
     pl.org = { x: m.ox, y: 0 }; pl.box = (N._K && N._K.BOUNDS) || { x: 53280, y: -320, w: 1760, h: 1220 }; pl.lift = function (x, y) { return m.lift(x, y); };
     pl.ground = function (x, y, r) { return m.free(x - r, y - r) && m.free(x + r, y - r) && m.free(x - r, y + r) && m.free(x + r, y + r); };
     pl.sheet = function (id) { return st.people.filter(function (a) { return a.id === id; })[0].key; };
-    var away = []; st.people.forEach(function (a) { if (['tally', 'fenn', 'boatman'].concat(keep).indexOf(a.id) < 0) away.push(a.img, a.shadow); }); [st.pack, st.mCloud, st.mRain].concat(st.lotBushes || []).forEach(function (o) { if (o) away.push(o); });
+    var away = []; st.people.forEach(function (a) { if (['tally', 'fenn', 'boatman'].concat(keep).indexOf(a.id) < 0) away.push(a.img, a.shadow); }); [st.pack, st.mCloud, st.mRain].concat(st.lotBushes || []).forEach(function (o) { if (o) away.push(o); }); (m.gone || []).forEach(function (h) { var o = st.houses[h]; away.push(o.img); if (o.glow) away.push(o.glow); });
     pl.north = { enter: function (o) { N.enter({ fade: o.fade }); }, leave: function (o) { N.leave(o); }, _state: function () { return st; }, update: function (now, dt) { N.update(now, dt); away.forEach(function (o) { o.setVisible(false); }); } };
     pl.tall = st.objs.filter(function (o) { return o.type === 'Image' && o.displayHeight > 90 && o.displayWidth < 420 && o.depth > 0 && o.depth < 800 && away.indexOf(o) < 0; }); pl.tall.forEach(function (o) { o.advA = o.alpha; });
   };
   function prop(S, x, y, key, f, oy, lift) { var p = iso(x, y); return S.add.image(p.x, p.y, key, f).setScale(2).setOrigin(0.5, oy).setDepth(depth(x, y) + (lift || 3)); }
   function flat(S, x, y, key, f) { var p = iso(x, y); return S.add.image(p.x, p.y, key, f).setScale(2).setDepth(-850); }
 
+  X.prop = prop; X.flat = flat;
   // ------------------------------------------------------------------ the Sorry Lot
   SET.road = function (pl) {
     var S = this, z = S.S.pz, AT = [[5, 12], [7, 11], [9, 10]], WHO = R.Sorry.WHO; AT.forEach(function (c) { pl.block.add(k2(c[0], c[1])); }); pl.bushes = AT.map(function (c) { return prop(S, c[0], c[1], 'adv-gorse', 'f0', 11 / 15); });
@@ -87,5 +88,5 @@
   X.leave = function (S) { if (S.cake) S.dropCake(); };
   X.finale.canal = function (S, pl) { pl.t = 0.61; S.time.delayedCall(16000, function () { pl.t = pl.def.t; }); };
   X.outside = function (S) { S.things.push({ x: 0.2, y: 19, max: 1.6, bias: -0.3, text: function () { return S.S.ended ? 'Take the west road' : ''; }, fn: function () { sfx('door'); S.goTo('road'); } }); };
-  X.arrive = function (S, id) { if (id === 'canal') S.S.met.ferry = true; };
+  X.arrive = function (S, id) { if (X.arrives[id]) X.arrives[id](S); if (id === 'canal') S.S.met.ferry = true; };
 })();

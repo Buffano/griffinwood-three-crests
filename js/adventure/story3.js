@@ -35,7 +35,7 @@
               ['ondine', 'I can\'t hand it over until it\'s stamped twice, and my second stamp is under the flood at the Rainmarket. See Mother Hesketh. And Bettony at the Dry Slice is in a state about a cake.']],
       again: [['ondine', 'Mother Hesketh is over the Heron Bridge in the Rainmarket. Bettony is at the Dry Slice, on this side.']],
       finale: [['ondine', 'There. Stamped once. Stamped twice. It\'s yours, in every sense.'], ['ondine', 'It\'s only one line. "Watch the Grand Canal."'], ['ondine', 'Well, we can do that from here. Look. Look at the water, {name}. It\'s going the wrong way.'], ['ondine', 'It does that. Every afternoon, for a minute. We all stand very still and don\'t mention it. But somebody, somewhere, must be turning something.']],
-      done: [['ondine', 'If you want to know about things going backwards, try the clockmaker in the Old Quarter. The lane is flooded just now. They\'re bailing.']]
+      done: [['ondine', 'If you want to know about things going backwards, try the clockmaker in the Old Quarter. The lane is past the Rainmarket, on the far side of the square.']]
     },
     hesketh: {
       first: [['hesketh', 'Fish! Hot fish! Swimming fish, if this goes on. The market gutters have come round all wrong and the rain\'s going everywhere but out.'],
