@@ -6,7 +6,7 @@
   'use strict';
   var GW = (window.GW = window.GW || {}), A = (GW.AdvArt = {}), K = null;
   A.BELL = [0xf07a8c, 0xf2c04a, 0x62c6a0, 0x7f9cf0];
-  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff };
+  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078 };
 
   A.hero = function (h) {
     var R = GW.AdvRules, c = R.pick('color', h.color), hr = R.pick('hair', h.hair);
@@ -86,7 +86,17 @@
     if (kind === 'flame') { b.rows(3, [[10, 10], [9, 11], [8, 11], [7, 12], [7, 13], [6, 13], [6, 13], [7, 12], [8, 11]], c); b.pxs([[10, 8], [9, 9], [10, 9], [10, 10], [9, 10]], hi); }
     if (kind === 'stone') { b.rows(4, [[9, 10], [7, 12], [5, 14], [5, 14], [5, 14], [5, 14], [7, 12], [9, 10]], c); b.pxs([[9, 4], [10, 4], [8, 5], [9, 5], [10, 5], [11, 5], [6, 6], [8, 6], [10, 6]], hi); b.vline(10, 8, 11, K.shade(c, 0.7)); }
     if (kind === 'song') { b.rows(3, [[9, 13], [9, 13], [9, 9], [9, 9], [9, 9], [9, 9], [7, 9], [6, 9], [6, 8]], c); b.vline(13, 4, 9, c); b.rows(8, [[11, 13], [11, 13]], c); b.px(7, 10, hi); b.px(11, 8, hi); }
+    if (kind === 'candle') { b.rect(8, 7, 4, 6, hi); b.px(8, 8, c); b.hline(12, 6, 13, c); b.rows(3, [[9, 10], [9, 10], [8, 11], [9, 10]], c); }
+    if (kind === 'supper') { b.rows(5, [[9, 10], [7, 12], [6, 13], [5, 14], [5, 14]], c); b.hline(11, 4, 15, hi); b.px(7, 7, hi); b.px(8, 6, hi); }
+    if (kind === 'star') { b.rows(3, [[9, 10], [9, 10], [8, 11], [4, 15], [5, 14], [7, 12], [6, 13], [6, 8]], c); b.hline(10, 11, 13, c); b.rect(9, 6, 2, 2, hi); }
+    if (kind === 'wheel') { b.rows(3, [[8, 11], [6, 13], [5, 14], [5, 14], [5, 14], [5, 14], [6, 13], [8, 11]], c); b.rect(8, 5, 4, 4, 0x3a2c60); b.rect(9, 6, 2, 2, hi); b.pxs([[4, 6], [15, 6], [9, 2], [10, 11]], c); }
+    if (kind === 'goose') { b.rows(8, [[6, 13], [5, 14], [6, 13], [7, 12]], c); b.rect(11, 3, 2, 6, c); b.hline(3, 11, 14, c); b.hline(4, 14, 15, 0xf2a03a); b.px(12, 4, lit ? 0x2b1c30 : 0x4a4460); }
+    if (kind === 'garland') { b.line(4, 5, 9, 8, hi); b.line(10, 8, 15, 5, hi); b.rows(7, [[5, 6], [5, 6]], c); b.rows(9, [[9, 10], [9, 10]], lit ? 0xf2c04a : c); b.rows(7, [[13, 14], [13, 14]], lit ? 0x62c6a0 : c); }
+    if (kind === 'echo') { b.rows(4, [[6, 7], [5, 8], [6, 7], [5, 8], [5, 8], [5, 8], [6, 7]], c); b.rows(4, [[12, 13], [11, 14], [12, 13], [11, 14], [11, 14], [11, 14], [12, 13]], hi); }
+    if (kind === 'rune') { b.vline(8, 3, 12, c); b.line(8, 3, 12, 6, c); b.line(12, 6, 8, 8, c); b.line(8, 8, 12, 12, c); b.px(8, 3, hi); b.px(8, 8, hi); }
+    if (kind === 'book') { b.rows(4, [[4, 8], [4, 9], [4, 9], [4, 9], [4, 9], [4, 9], [5, 9]], c); b.rows(4, [[11, 15], [10, 15], [10, 15], [10, 15], [10, 15], [10, 15], [10, 14]], hi); }
   }
+  A.kit = { tex: tex, diamond: diamond, diamondLine: diamondLine, soft: soft, buf: buf };
   A.crestCanvas = function (cv, kind, lit) { K = GW.Sprites.kit; cv.width = 22; cv.height = 18; var c = K.canvas(20, 16); K.paint(c.ctx, buf(20, 16, function (b) { crest(b, kind, lit); }), 0, 0); cv.getContext('2d').drawImage(c.cv, 1, 1); };
 
   function soft(scene, key, size, stops) {
@@ -102,7 +112,7 @@
     tex(scene, 'adv-bell', 24, 31, 8, function (b, i) { bell(b, A.BELL[i >> 1], i & 1); });
     tex(scene, 'adv-feather', 14, 14, 4, feather);
     tex(scene, 'adv-chick', 18, 18, 3, chick);
-    ['flame', 'stone', 'song'].forEach(function (k) { tex(scene, 'adv-crest-' + k, 20, 16, 2, function (b, i) { crest(b, k, i === 1); }); });
+    Object.keys(A.CREST).forEach(function (k) { tex(scene, 'adv-crest-' + k, 20, 16, 2, function (b, i) { crest(b, k, i === 1); }); });
     tex(scene, 'adv-arrow', 14, 5, 1, function (b) { b.part(); b.hline(2, 2, 11, 0xb9834b); b.px(12, 2, 0xe6eef6); b.px(13, 2, 0xe6eef6); b.px(11, 1, 0xe6eef6); b.px(11, 3, 0xe6eef6); b.pxs([[0, 1], [1, 1], [2, 1], [0, 3], [1, 3], [2, 3]], 0xd9483f); });
     tex(scene, 'adv-note', 8, 10, 1, function (b) { b.part(); b.rect(3, 1, 1, 7, 0xfff3b8); b.rect(4, 1, 3, 2, 0xfff3b8); b.rect(1, 6, 3, 3, 0xfff3b8); });
     tex(scene, 'adv-mark', 9, 15, 1, function (b) { b.part(); b.rows(1, [[3, 5], [2, 6], [2, 6], [2, 6], [2, 6], [3, 5], [3, 5], [4, 4]], GOLD); b.part(); b.rows(11, [[3, 5], [3, 5]], GOLD); b.vline(3, 2, 5, 0xfff3b8); });

@@ -7,6 +7,9 @@ Phaser 3.80.1 (loaded from cdnjs), plain `<script>` files, no build step.
 - `index.html`: the page. To play locally, run `python3 -m http.server` here and open http://localhost:8000
 - `js/adventure/rules.js`, `story.js`: puzzles, saves and words, with no drawing code, so a sequel in another engine can reuse them
 - `js/adventure/art.js`, `ui.js`, `game.js`: this game's props, page and Phaser scene
+- `js/adventure/rules2.js`, `story2.js`, `art2.js`: the same three parts for the later chapters
+- `js/adventure/places.js`, `chapters.js`: loads a room when you first walk in; doors, people and the later puzzles
+- `js/interior*.js`, `island-art.js`, `north*.js`: rooms and the Quay, also copied from Griffinwood Village
 - `js/world-art.js`, `world.js`, `buildings.js`, `harbor.js`, `sprites.js`, `audio.js`: copied from Griffinwood Village; changes there do not arrive here by themselves
-- `node tests/rules.js`: checks the puzzles and saves; ends with `FAILED []`
+- `node tests/rules.js`, `node tests/chapters.js`: check the puzzles and saves; each ends with `FAILED []`
 - Pushing to `main` deploys to GitHub Pages (Settings > Pages > Source: GitHub Actions)

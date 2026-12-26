@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   var GW = window.GW, R = GW.AdvRules, ST = GW.AdvStory, U = GW.AdvUI, A = GW.AdvArt, KEY = 'griffinwood-adventure-v1';
-  var iso = GW.iso, depth = GW.depth, G = null, k2 = R.key;
+  var ORG = { x: 0, y: 0 }, depth = GW.depth, G = null, k2 = R.key;
+  function iso(gx, gy) { return { x: (gx - gy) * 32 + ORG.x, y: (gx + gy) * 16 + ORG.y }; }      // the village is at 0, 0; every other place has its own corner of the world
   function safe(f) { try { return f(); } catch (e) { console.warn('[adventure]', e); return null; } }
   function sfx(n) { safe(function () { GW.Audio.sfx(n); }); }
   U.blip = sfx;
@@ -24,6 +25,10 @@
     });
   }
 
+  GW.AdvKit = { iso: iso, depth: depth, org: function (o) { ORG = { x: o.x, y: o.y }; }, ring: ring, sfx: sfx, store: store };
+  GW.AdvPlaces.load(['adventure/chapters'], boot, function () { document.getElementById('load').textContent = 'Something did not load. Please refresh the page.'; });
+
+  function boot() {
   // the village as it is, with the lawn by the castle wall cleared for Marjorie's stones
   function layout() {
     var L = JSON.parse(JSON.stringify(GW.World.DEFAULT_LAYOUT)); function drop(k, list) { L[k] = L[k].filter(function (p) { return !list.some(function (q) { return q[0] === p.gx && q[1] === p.gy; }); }); }
@@ -45,16 +50,17 @@
       S.bounds = w.bounds; S.people = {}; S.puzzles(); S.folk(); S.gate(); S.night();
       S.tall = S.children.list.filter(function (o) { return o.type === 'Image' && o.texture && !/castle|adv-|glow|light|shadow|shaft/.test(o.texture.key) && o.displayHeight > 80 && o.displayWidth < 420 && o.depth > 0 && o.depth < 800; });
       S.tall.forEach(function (o) { o.advA = o.alpha; });
-      var cam = S.cameras.main; cam.setBounds(w.bounds.x, w.bounds.y, w.bounds.w, w.bounds.h); cam.setRoundPixels(true); S.fit(); S.scale.on('resize', S.fit, S); cam.centerOn(w.center.x, w.center.y);
-      S.input.on('wheel', function (p, o, dx, dy) { if (U.busy()) return; var z = [1, 1.5, 2], i = z.indexOf(S.zoom); S.zoom = z[Math.max(0, Math.min(2, (i < 0 ? 1 : i) + (dy > 0 ? -1 : 1)))]; S.zoomed = true; cam.zoomTo(S.zoom, 200); });
+      S.outside(); S.fresh = function () { store(null); location.reload(); };
+      var cam = S.cameras.main; cam.setRoundPixels(true); S.fit(); S.scale.on('resize', S.fit, S); cam.centerOn(w.center.x, w.center.y);
+      S.input.on('wheel', function (p, o, dx, dy) { if (U.busy()) return; var z = [1, 1.5, 2], i = z.indexOf(S.zoom); S.zoom = z[Math.max(0, Math.min(2, (i < 0 ? 1 : i) + (dy > 0 ? -1 : 1)))]; S.zoomed = true; cam.zoomTo(S.zoom, 200); S.frame(); });
       GW.World.setDaylight(S, S.t);
-      U.listen({ act: function () { S.act(); }, menu: function () { U.menu({ look: function () { S.restyle(); }, fresh: function () { store(null); location.reload(); } }); } });
+      U.listen({ act: function () { S.act(); }, menu: function () { U.menu({ look: function () { S.restyle(); }, fresh: S.fresh, tool: S.S && S.S.hero.tool, swap: function (t) { S.S.hero.tool = t; if (S.flame) S.snuff(true); S.dress(); S.refresh(); store(S.S); } }); } });
       safe(function () { GW.Audio.install({ getTime: function () { return S.t; }, container: document.getElementById('sound') }); });
       S.titlePan = true; var s = saved();
       U.title(s, { go: function () { S.begin(s, false); }, fresh: function () { S.newHero(); } });
       var ld = document.getElementById('load'); if (ld) { ld.classList.add('gone'); setTimeout(function () { ld.remove(); }, 600); }
     },
-    fit: function () { if (!this.zoomed) this.zoom = window.innerWidth < 640 ? 1 : 1.5; this.cameras.main.setZoom(this.zoom); },
+    fit: function () { if (!this.zoomed) this.zoom = window.innerWidth < 640 ? 1 : 1.5; this.cameras.main.setZoom(this.zoom); this.frame(); },
 
     // ---------------------------------------------------------------- set dressing
     puzzles: function () {
@@ -106,23 +112,25 @@
       S.hAnim = ''; S.look('idle');
     },
     look: function (a) { var S = this, n = S.heroKey + '-' + a + '-' + S.dir; if (S.hAnim !== n) { S.hAnim = n; S.hero.play(n, true); } },
+    fits: function (a, b, r) { var S = this; if (S.place) return S.place.fits(a, b, r); return S.clear(Math.round(a - r), Math.round(b - r)) && S.clear(Math.round(a + r), Math.round(b - r)) && S.clear(Math.round(a - r), Math.round(b + r)) && S.clear(Math.round(a + r), Math.round(b + r)); },
     open: function (x, y) { return x >= 0 && y >= 0 && x < 40 && y < 30 && !this.shut.has(k2(x, y)); },
-    clear: function (x, y) { return this.open(x, y) && !this.S.stones.some(function (b) { return b[0] === x && b[1] === y; }); },
+    clear: function (x, y) { if (this.place) return this.place.open(x, y); return this.open(x, y) && !this.S.stones.some(function (b) { return b[0] === x && b[1] === y; }); },
     begin: function (s, isNew) {
-      var S = this, c = s.pos || ST.START; S.S = s; S.titlePan = false; document.getElementById('m-sound').append(document.getElementById('sound')); if (!s.stones) s.stones = R.Garden.start.map(function (b) { return b.slice(); });
+      var S = this, c = s.area === 'village' && s.pos || (s.ended ? [20, 2] : ST.START), away = s.area !== 'village' && S.PLACES[s.area] && R.CHAPTERS[S.PLACES[s.area].chap].live ? s.area : '', there = s.pos; S.S = s; S.titlePan = false; document.getElementById('m-sound').append(document.getElementById('sound')); if (!s.stones) s.stones = R.Garden.start.map(function (b) { return b.slice(); });
       S.px = c[0]; S.py = c[1]; if (!S.clear(Math.round(S.px), Math.round(S.py))) { S.px = ST.START[0]; S.py = ST.START[1]; }
       S.dir = 'left'; S.fx_ = -1; S.fy_ = 0; S.dress(); S.crumbs = []; S.refresh(true); S.setTime(true); S.put();
       if (s.feathers.length >= R.FEATHERS) S.hatch();
       var cam = S.cameras.main, p = iso(S.px, S.py); cam.pan(p.x, p.y - 30, U.calm ? 1 : 1100, 'Sine.easeInOut', true, function (c0, k) { if (k === 1) cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); });
-      if (isNew) { store(s); S.lock++; U.banner('The Three Crests', 'Griffinwood', 2300, function () { S.time.delayedCall(550, function () { S.lock--; S.say(ST.arrive, function () { S.S.met.child = true; S.refresh(); store(S.S); if (S.S.met.moved) return; U.toast(document.body.classList.contains('touch') ? 'Drag anywhere to walk. Tap the gold button to talk and use your tool.' : 'Walk with WASD or the arrow keys. Press E or Space to talk and use your tool.', 7000); }); }); }); }
+      if (away) { cam.panEffect.reset(); cam.stopFollow(); S.goTo(away, null, function () { if (there && S.place && S.place.fits(there[0], there[1], 0.29) && !S.place.exits.some(function (e) { return Math.hypot(e.at[0] - there[0], e.at[1] - there[1]) < 0.8; })) { S.px = there[0]; S.py = there[1]; S.put(); } }); }
+      s.area = away || 'village'; if (isNew) { store(s); S.lock++; U.banner('The Three Crests', 'Griffinwood', 2300, function () { S.time.delayedCall(550, function () { S.lock--; S.say(ST.arrive, function () { S.S.met.child = true; S.refresh(); store(S.S); if (S.S.met.moved) return; U.toast(document.body.classList.contains('touch') ? 'Drag anywhere to walk. Tap the gold button to talk and use your tool.' : 'Walk with WASD or the arrow keys. Press E or Space to talk and use your tool.', 7000); }); }); }); }
     },
     setTime: function (now) {
-      var S = this, t = S.S.ended ? 0.86 : [0.36, 0.62, 0.73, 0.79][R.crestCount(S.S)]; if (now) { S.t = t; GW.World.setDaylight(S, t); return; }
+      var S = this, t = S.S.ended ? (S.S.day ? 0.4 : 0.86) : [0.36, 0.62, 0.73, 0.79][R.crestCount(S.S)]; if (now) { S.t = t; GW.World.setDaylight(S, t); return; }
       S.tweens.add({ targets: S, t: t, duration: 5000, ease: 'Sine.easeInOut', onUpdate: function () { GW.World.setDaylight(S, S.t); } });
     },
     // make the picture agree with the state
     refresh: function (now) {
-      var S = this, s = S.S, fire = s.crests.flame, i;
+      var S = this, s = S.S, i; S.refreshPlace(); U.hud(s, ST, S.view()); if (S.place) return;
       S.lamps.forEach(function (l, n) { var on = !!s.lamps[n]; l.setFrame(on ? 'f1' : 'f0'); S.tweens.add({ targets: l.glow, alpha: on ? 0.75 : 0, duration: 250 }); });
       S.links.clear(); S.lamps.forEach(function (l, n) {
         var a = iso.apply(null, l.cell), m = S.lamps[(n + 1) % 5], b = iso.apply(null, m.cell), both = s.lamps[n] && s.lamps[(n + 1) % 5], N = 16;
@@ -133,20 +141,19 @@
       R.CRESTS.forEach(function (c) { S.crests[c].setFrame(s.crests[c] ? 'f1' : 'f0'); S.crests[c].glow.setAlpha(s.crests[c] ? 0.7 : 0); });
       S.feathers.forEach(function (f) { var got = s.feathers.indexOf(f.n) >= 0; f.setVisible(!got); f.glow.setVisible(!got); });
       if (s.ended) { S.door.setAlpha(1); S.doorGlow.setAlpha(0.2); S.doorPool.setAlpha(0.3); }
-      var n = R.crestCount(s); Object.keys(S.people).forEach(function (id) { var p = S.people[id], c = p.d.crest; p.want = !s.ended && (c ? !s.crests[c] && (!!s.met.knight || n > 0) : id === 'knight' && ((!s.met.knight && !n) || n === 3)); });
-      U.hud(s, ST);
+      var n = R.crestCount(s); Object.keys(ST.PEOPLE).forEach(function (id) { var p = S.home[id], c = p.d.crest; p.want = !s.ended && (c ? !s.crests[c] && (!!s.met.knight || n > 0) : id === 'knight' && ((!s.met.knight && !n) || n === 3)); });
     },
     setStone: function (n) { var b = this.S.stones[n], p = iso(b[0], b[1]); this.stones[n].setPosition(p.x, p.y).setDepth(depth(b[0], b[1]) + 2); },
     put: function () { var S = this, p = iso(S.px, S.py), z = S.hop || 0; S.hero.setPosition(p.x, p.y + 4 - z).setDepth(depth(S.px, S.py) + 4.5); S.heroSh.setPosition(p.x, p.y); S.heroGlow.setPosition(p.x + 10, p.y - 38).setAlpha(S.S.hero.tool === 'staff' ? Math.max(0, S.t - 0.6) * 1.9 : 0); },
 
     // ---------------------------------------------------------------- talking
-    who: function (id) { var d = ST.PEOPLE[id]; return { name: d.name, role: d.role, ch: GW.Sprites.CHARACTERS.filter(function (c) { return c.id === id; })[0] }; },
+    who: function (id) { var d = ST.PEOPLE[id] || ST.CAST[id]; return { name: d.name, role: d.role, paint: d.paint, ch: d.look || GW.Sprites.CHARACTERS.filter(function (c) { return c.id === id; })[0] }; },
     say: function (lines, done, choices) {
-      var S = this, h = S.S.hero, left = 3 - R.crestCount(S.S), v = { name: h.name, tool: R.pick('tool', h.tool).label.toLowerCase(), how: ST.HOW[h.tool], left: ['None', 'One crest', 'Two crests', 'Three crests'][left] };
+      var S = this, h = S.S.hero, left = 3 - R.crestCount(S.S), v = { name: h.name, tool: R.pick('tool', h.tool).label.toLowerCase(), how: ST.HOW[h.tool], trick: S.words(), left: ['None', 'One crest', 'Two crests', 'Three crests'][left] };
       U.prompt(''); S.look('idle'); U.say(lines.map(function (l) { return [l[0], l[1].replace(/\{(\w+)\}/g, function (m, k) { return v[k] || m; })]; }), S.who, done, choices);
     },
     talk: function (id) {
-      var S = this, s = S.S, T = ST[id], c = ST.PEOPLE[id].crest, first = !s.met[id]; S.faceTo(S.people[id]); sfx('click');
+      var S = this, s = S.S, T = ST[id], c, first = !s.met[id]; S.faceTo(S.people[id]); sfx('click'); if (ST.CAST[id]) return S.talkCast(id); c = ST.PEOPLE[id].crest;
       function met() { s.met[id] = true; S.refresh(); store(s); }
       if (s.ended && T.ended) return S.say(T.ended, met);
       if (c ? s.crests[c] : R.crestCount(s) === 3 && T.done) return S.say(T.done, met);
@@ -164,10 +171,11 @@
         var dx = x - S.px, dy = y - S.py, d = Math.hypot(dx, dy); if (d > max) return; var sx = dx - dy, sy = dx + dy, m = Math.hypot(sx, sy) || 1, dot = (sx * S.fx_ + sy * S.fy_) / m;
         if (d > 1.7 && dot < 0.55) return; var v = d * (1.7 - dot) + bias; if (!best || v < best.v) { best = make(); best.v = v; best.x = x; best.y = y; }
       }
-      Object.keys(S.people).forEach(function (id) { var n = S.people[id]; see(n.gx, n.gy, 1.75, -0.4, function () { return { kind: 'talk', id: id, text: 'Talk to ' + n.d.name }; }); });
+      Object.keys(S.people).forEach(function (id) { var n = S.people[id]; if (n.off) return; see(n.gx, n.gy, 1.75, -0.4, function () { return { kind: 'talk', id: id, text: 'Talk to ' + n.d.name }; }); });
+      var far = reach > 1 ? reach + 0.6 : 1.75; (S.place ? S.place.things : S.things).forEach(function (th) { var tx = th.text(); if (tx) see(th.x, th.y, th.max || (th.reach ? far : 1.75), th.bias || 0, function () { return { kind: 'thing', th: th, text: tx, aim: !!th.tool }; }); });
+      if (S.place) { if (S.place.seek) S.place.seek(see); return best; }
       if (S.cat) see(33, 27, 1.7, 0, function () { return { kind: 'cat', text: 'Pet the cat' }; });
-      if (Math.hypot(S.px - 20, S.py - 1) < 1.9) see(20, 0.2, 3, -0.5, function () { return { kind: 'gate', text: s.ended ? 'Look through the gate' : R.crestCount(s) === 3 ? 'Open the gate' : 'Try the gate' }; });
-      var far = reach > 1 ? reach + 0.6 : 1.75;
+      if (Math.hypot(S.px - 20, S.py - 1) < 1.9) see(20, 0.2, 3, -0.5, function () { return { kind: 'gate', text: s.ended ? 'Enter the castle' : R.crestCount(s) === 3 ? 'Open the gate' : 'Try the gate' }; });
       if (!s.crests.flame) S.lamps.forEach(function (l, i) { see(l.cell[0], l.cell[1], far, 0, function () { return { kind: 'lamp', i: i, text: verb }; }); });
       if (!s.crests.song) S.bells.forEach(function (l, i) { see(l.cell[0], l.cell[1], far, 0, function () { return { kind: 'bell', i: i, text: verb }; }); });
       if (!s.crests.stone) R.Garden.moves(s.hero.tool, Math.round(S.px), Math.round(S.py), s.stones, function (x, y) { return S.open(x, y); }).forEach(function (m) { var b = s.stones[m.i]; see(b[0], b[1], far, -0.2, function () { return { kind: 'stone', m: m, text: verb }; }); });
@@ -177,6 +185,7 @@
       var S = this, g = S.S && !S.lock && !U.busy() ? S.seek() : null; if (!S.S || S.lock || U.busy()) return;
       if (!g) { S.swing(null); return; }
       if (g.kind === 'talk') return S.talk(g.id);
+      if (g.kind === 'thing') return g.th.tool ? S.swing(g, g.th.fn) : g.th.fn();
       if (g.kind === 'cat') { S.heart(iso(33, 27).x, iso(33, 27).y - 34); ring(196, 0.5); U.toast('The cat allows it.'); return; }
       if (g.kind === 'gate') return S.tryGate();
       if (g.kind === 'bell' && S.tune && S.tune.playing) return;
@@ -248,14 +257,14 @@
 
     // ---------------------------------------------------------------- the gate
     tryGate: function () {
-      var S = this, s = S.S; if (s.ended) { U.toast('Warm light, and the smell of honey buns. Chapter two begins beyond here.', 5000); return; }
+      var S = this, s = S.S; if (s.ended) { sfx('door'); return S.goTo('royal'); }
       if (R.crestCount(s) < 3) { sfx('close'); return S.say(ST.gateShut, function () { s.met.knight = true; S.refresh(); store(s); }); }
       S.lock++; S.people.knight.want = false; S.dir = 'up'; S.look('idle'); var cam = S.cameras.main; cam.stopFollow(); cam.pan(S.gx, S.gy - 40, 900, 'Sine.easeInOut', true);
       S.say(ST.finale, function () {
         R.CRESTS.forEach(function (c, i) { S.time.delayedCall(300 + i * 480, function () { var k = S.crests[c]; ring(NOTES[i + 1], 1.6); S.spark(k.x, k.y, A.CREST[c], 26); S.tweens.add({ targets: k, scale: 3, yoyo: true, duration: 180 }); k.glow.setAlpha(1).setScale(1.6); }); });
         S.time.delayedCall(1900, function () { sfx('door'); if (!U.calm) cam.shake(500, 0.002); S.tweens.add({ targets: S.door, alpha: 1, duration: 1300 }); S.tweens.add({ targets: S.doorGlow, alpha: 0.2, duration: 1500 }); S.tweens.add({ targets: S.doorPool, alpha: 0.3, duration: 1800 }); s.ended = true; store(s); S.setTime(); });
         S.time.delayedCall(3000, function () { sfx('fanfare'); U.banner('Homecoming', 'The gate is open', 3000); for (var i = 0; i < 9; i++) S.time.delayedCall(i * 420, function () { S.firework(); }); });
-        S.time.delayedCall(6600, function () { S.say(ST.after, function () { S.lock--; S.refresh(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); U.ending(s, { stay: function () {}, fresh: function () { store(null); location.reload(); } }); }); });
+        S.time.delayedCall(6600, function () { S.say(ST.after, function () { S.lock--; S.refresh(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); U.ending(s, { stay: function () { if (R.CHAPTERS.academy.live) S.say(ST.openWays); }, fresh: S.fresh }); }); });
       });
     },
     firework: function () { var S = this, v = S.cameras.main.worldView, x = v.x + v.width * (0.15 + Math.random() * 0.7), y = v.y + v.height * (0.12 + Math.random() * 0.3), c = [0xffe08a, 0xff9ab0, 0xa8c8ff, 0xb6f0a0][Math.floor(Math.random() * 4)], n = 26, i; sfx('pop'); for (i = 0; i < n; i++) (function (a) { var q = S.add.image(x, y, 'adv-dot').setScale(2).setTint(c).setDepth(900170), d = 60 + (i % 2) * 26; S.tweens.add({ targets: q, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d + 22, alpha: 0, duration: 1200, ease: 'Cubic.easeOut', onComplete: function () { q.destroy(); } }); })(i / n * 6.283); },
@@ -263,18 +272,19 @@
 
     // ---------------------------------------------------------------- every frame
     step: function (dt) {
-      var S = this, x = U.input.x, y = U.input.y, m = Math.min(1, Math.hypot(x, y)); if (m < 0.05) { S.look('idle'); return; }
+      var S = this, run = U.running(), x = U.input.x, y = U.input.y, m = Math.min(1, Math.hypot(x, y)); if (m < 0.05) { S.look('idle'); return; }
       var L = Math.hypot(x, y), vx = x / L, vy = y / L * 0.6, q = Math.abs(vx) > 0.01 ? Math.abs(vy / vx) : 9; if (q > 0.36 && q < 0.72) vy = (vy < 0 ? -1 : 1) * Math.abs(vx) * 0.5;      // near a path's slope: follow it exactly
       S.fx_ = vx; S.fy_ = vy * 2; var n = Math.hypot(S.fx_, S.fy_); S.fx_ /= n; S.fy_ /= n;
-      var sp = 158 * m * dt, dx = (vx * sp / 32 + vy * sp / 16) / 2, dy = (vy * sp / 16 - vx * sp / 32) / 2, r = 0.29, ox = S.px, oy = S.py;
-      function ok(a, b) { return S.clear(Math.round(a - r), Math.round(b - r)) && S.clear(Math.round(a + r), Math.round(b - r)) && S.clear(Math.round(a - r), Math.round(b + r)) && S.clear(Math.round(a + r), Math.round(b + r)); }
+      var sp = (run ? 262 : 158) * m * dt, dx = (vx * sp / 32 + vy * sp / 16) / 2, dy = (vy * sp / 16 - vx * sp / 32) / 2, r = 0.29, ox = S.px, oy = S.py;
+      function ok(a, b) { return S.fits(a, b, r); }
+      if (S.ghost) S.echoStep(dx, dy);
       if (ok(S.px + dx, S.py)) S.px += dx; if (ok(S.px, S.py + dy)) S.py += dy;
       if (Math.hypot(S.px - ox, S.py - oy) < Math.hypot(dx, dy) * 0.3) {                // caught on a corner: slide round it when the cell ahead is open
         var cx = Math.round(S.px), cy = Math.round(S.py), st = Math.hypot(dx, dy) * 0.8, c;
         if (Math.abs(dx) >= Math.abs(dy) && S.clear(cx + Math.sign(dx), cy)) { c = cy - S.py; c = Math.sign(c) * Math.min(Math.abs(c), st); if (ok(S.px, S.py + c)) S.py += c; }
         else if (Math.abs(dy) > Math.abs(dx) && S.clear(cx, cy + Math.sign(dy))) { c = cx - S.px; c = Math.sign(c) * Math.min(Math.abs(c), st); if (ok(S.px + c, S.py)) S.px += c; }
       }
-      S.dir = Math.abs(vx) >= Math.abs(vy) * 1.2 ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up'); S.look('walk');
+      S.dir = Math.abs(vx) >= Math.abs(vy) * 1.2 ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up'); S.look('walk'); S.hero.anims.timeScale = run ? 1.6 : 1;
       var last = S.crumbs[S.crumbs.length - 1]; if (!last || Math.hypot(last[0] - S.px, last[1] - S.py) > 0.12) { S.crumbs.push([S.px, S.py]); if (S.crumbs.length > 12) S.crumbs.shift(); }
       if (!S.S.met.moved) S.S.met.moved = true;
     },
@@ -296,16 +306,16 @@
       return [];
     },
     update: function (now, delta) {
-      var S = this, dt = Math.min(0.05, delta / 1000), i, p; S.now = now; safe(function () { GW.Harbor.update(now, delta); });
+      var S = this, dt = Math.min(0.05, delta / 1000), p; S.now = now; if (!S.place) safe(function () { GW.Harbor.update(now, delta); });
       var dark = Math.max(0, Math.min(1, (S.t - 0.66) / 0.12)); S.flies.forEach(function (f) { f.setPosition(f.c.x + Math.sin(now / 1900 + f.p) * 60, f.c.y - 30 + Math.sin(now / 1300 + f.p * 2) * 26).setAlpha(dark * (0.45 + 0.55 * Math.sin(now / 500 + f.p * 3))); });
       if (S.titlePan && !U.calm) { S.cameras.main.centerOn(iso(20, 14).x + Math.sin(now / 9000) * 150, iso(20, 14).y - 10 + Math.sin(now / 13000) * 70); }
       if (!S.S) return;
       if (!S.lock && !U.busy()) { S.S.seconds += dt; S.step(dt); } else if (!S.lock) S.look('idle');
       S.put(); S.walkers(dt);
-      S.feathers.forEach(function (f) { if (!f.visible) return; f.setFrame('f' + (Math.floor(now / 170 + f.n) % 4)); f.y = iso(f.cell[0], f.cell[1]).y - 16 + Math.sin(now / 400 + f.n) * 5; if (!S.lock && Math.hypot(f.cell[0] - S.px, f.cell[1] - S.py) < 0.8) S.collect(f); });
-      if (S.chick) { var c = S.chick, t = S.crumbs[0], l = t ? Math.hypot(t[0] - c.gx, t[1] - c.gy) : 0, v = Math.min(l, 4.4 * dt); if (l > 0.15) { if (Math.abs((t[0] - c.gx) - (t[1] - c.gy)) > 0.03) c.setFlipX((t[0] - c.gx) - (t[1] - c.gy) < 0); c.gx += (t[0] - c.gx) / l * v; c.gy += (t[1] - c.gy) / l * v; } p = iso(c.gx, c.gy); c.setPosition(p.x, p.y + 4 - (l > 0.15 ? Math.abs(Math.sin(now / 90)) * 5 : 0)).setDepth(depth(c.gx, c.gy) + 4); }
+      if (!S.place) S.feathers.forEach(function (f) { if (!f.visible) return; f.setFrame('f' + (Math.floor(now / 170 + f.n) % 4)); f.y = iso(f.cell[0], f.cell[1]).y - 16 + Math.sin(now / 400 + f.n) * 5; if (!S.lock && Math.hypot(f.cell[0] - S.px, f.cell[1] - S.py) < 0.8) S.collect(f); });
+      if (S.chick) { var c = S.chick, t = S.crumbs[0], l = t ? Math.hypot(t[0] - c.gx, t[1] - c.gy) : 0, v = Math.min(l, 6.6 * dt); if (l > 0.15) { if (Math.abs((t[0] - c.gx) - (t[1] - c.gy)) > 0.03) c.setFlipX((t[0] - c.gx) - (t[1] - c.gy) < 0); c.gx += (t[0] - c.gx) / l * v; c.gy += (t[1] - c.gy) / l * v; } p = iso(c.gx, c.gy); c.setPosition(p.x, p.y + 4 - (l > 0.15 ? Math.abs(Math.sin(now / 90)) * 5 : 0)).setDepth(depth(c.gx, c.gy) + 4); }
       if (S.hintRing.visible) { S.hintRing.setScale(1 + Math.sin(now / 200) * 0.12); if (now > S.hintAt) S.hintRing.setVisible(false); }
-      S.guide(); S.reveal();
+      S.guide(); S.tickPlace(now, dt); S.reveal();
       if (now - S.time0 > 4000) { S.time0 = now; if (!S.lock) { S.S.pos = [+S.px.toFixed(2), +S.py.toFixed(2)]; store(S.S); } }
     },
     collect: function (f) {
@@ -316,14 +326,13 @@
     // outline what the button will do; gold signs at the screen's edge for people still waiting
     guide: function () {
       var S = this, g = !S.lock && !U.busy() ? S.seek() : null, a = S.aim, cam = S.cameras.main, v = cam.worldView, z = cam.zoom, box = document.getElementById('signs'), n = 0, p; a.clear(); U.prompt(g ? g.text : '');
-      if (g && g.kind !== 'talk' && g.kind !== 'cat' && g.kind !== 'gate') {
+      if (g && (g.aim || g.kind === 'lamp' || g.kind === 'bell' || g.kind === 'stone')) {
         p = iso(g.x, g.y); a.lineStyle(3, 0xffe08a, 0.75 + 0.25 * Math.sin(S.now / 160)); a.strokeEllipse(p.x, p.y, 62, 32);
-        if (g.kind === 'stone') { var t = iso(g.m.to[0], g.m.to[1]); a.fillStyle(0xffe08a, 0.55); a.fillPoints([{ x: t.x, y: t.y - 10 }, { x: t.x + 20, y: t.y }, { x: t.x, y: t.y + 10 }, { x: t.x - 20, y: t.y }], true); }
+        if (g.m) { var t = iso(g.m.to[0], g.m.to[1]); a.fillStyle(0xffe08a, 0.55); a.fillPoints([{ x: t.x, y: t.y - 10 }, { x: t.x + 20, y: t.y }, { x: t.x, y: t.y + 10 }, { x: t.x - 20, y: t.y }], true); }
       }
-      var goals = S.lock || U.busy() ? [] : Object.keys(S.people).filter(function (id) { return S.people[id].want; });
-      goals.forEach(function (id) {
-        var m = S.people[id], x = (m.sp.x - v.x) * z, y = (m.sp.y - 40 - v.y) * z, W = window.innerWidth, H = window.innerHeight; if (x > 20 && x < W - 20 && y > 40 && y < H - 20) return;
-        var e = box.children[n++] || box.appendChild(document.createElement('div')); if (e.dataset.id !== id) { e.dataset.id = id; e.textContent = m.d.name; }
+      (S.lock || U.busy() ? [] : S.goals()).forEach(function (m) {
+        var x = (m.x - v.x) * z, y = (m.y - v.y) * z, W = window.innerWidth, H = window.innerHeight; if (x > 20 && x < W - 20 && y > 40 && y < H - 20) return;
+        var e = box.children[n++] || box.appendChild(document.createElement('div')); if (e.dataset.id !== m.name) { e.dataset.id = m.name; e.textContent = m.name; }
         e.hidden = false; U.place(e, Math.max(54, Math.min(W - 54, x)), Math.max(W < 700 ? 124 : 96, Math.min(H - (document.body.classList.contains('touch') ? 130 : 40), y)));
       });
       for (; n < box.children.length; n++) box.children[n].hidden = true;
@@ -337,5 +346,7 @@
     }
   });
 
+  Object.keys(GW.AdvChapters).forEach(function (k) { Adventure.prototype[k] = GW.AdvChapters[k]; });
   new Phaser.Game({ type: Phaser.AUTO, parent: 'game', backgroundColor: '#1d1630', pixelArt: true, scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: [Adventure], input: { mouse: { preventDefaultWheel: true } } });
+  }
 })();

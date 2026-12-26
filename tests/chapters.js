@@ -1,0 +1,21 @@
+/* node tests/chapters.js : rules of the three later chapters, without a browser. Ends with FAILED []. */
+var R = require('../js/adventure/rules2.js'), bad = []; function ok(n, v) { if (!v) bad.push(n); }
+var rows = ['.####....###.', '.####........', '.............', '...#########.', '.............', '.............', '.............'], C = R.Candles, PEOPLE = [[8, 1]];
+function hall(x, y) { return !!rows[y] && rows[y][x] === '.' && !(x === 0 && y === 6) && !(x === 12 && y === 0) && R.has(C.STANDS, x, y) < 0 && R.has(PEOPLE, x, y) < 0; }
+[1, 3].forEach(function (r) { for (var m = 0; m < 31; m++) { var lit = [0, 1, 2, 3, 4].map(function (i) { return m >> i & 1; }), n = 0, a; while ((a = C.next(lit, hall, r)) && n++ < 6) { ok('candle steps', a.steps < C.STEPS); lit[a.to] = 1; } ok('candles from ' + m + ' reach ' + r, lit.every(Boolean)); } });
+function perms(a) { return a.length < 2 ? [a] : [].concat.apply([], a.map(function (x, i) { return perms(a.slice(0, i).concat(a.slice(i + 1))).map(function (q) { return [x].concat(q); }); })); }
+var sup = perms(R.Supper.DISHES).filter(R.Supper.solved); ok('one supper', sup.length === 1 && sup[0].join() === R.Supper.ORDER.join()); ok('supper starts wrong', !R.Supper.solved(R.Supper.START));
+var B = R.Beam, sols = 0, m; for (m = 0; m < 128; m++) { var st = B.MIRRORS.map(function (v, i) { return m >> i & 1; }); if (B.solved(st)) sols++; ok('beam hint', B.solve(st)); } ok('one beam ' + sols, sols === 1); ok('beam starts dark', !B.solved(B.START));
+var W = R.Wheels, w = 0; for (m = 0; m < 64; m++) { var a = W.solve([m & 3, m >> 2 & 3, m >> 4 & 3]); ok('wheels ' + m, a); w = Math.max(w, a.length); } console.log('wheels: start takes', W.solve(W.START).length, 'worst', w);
+var O = R.Geese; ['staff', 'bow', 'hammer', 'flute'].forEach(function (t) {
+  var g = O.start, walk = function (x, y) { return x >= 13 && x <= 21 && y >= 16 && y <= 21 && R.has(O.hay, x, y) < 0; }, s = O.solve(t, [16, 16], g, walk); ok('geese ' + t, s); console.log('geese', t, s && s.length);
+  (s || []).forEach(function (v) { var mv = O.moves(t, v.from[0], v.from[1], g, walk).filter(function (q) { return q.i === v.i && q.dir.join() === v.dir.join(); })[0]; ok('geese move ' + t, mv); if (mv) g = O.apply(g, mv); }); ok('geese home ' + t, O.solved(g));
+});
+var G = R.Garland, line = [], fin = G.finish([]); ok('garland', fin && G.count() === 1); fin.forEach(function (c) { line = G.step(line, c[0], c[1]); }); ok('garland done', G.solved(line)); ok('garland winds back', G.step(line, fin[3][0], fin[3][1]).length === 4); ok('garland starts at the start', G.step([], fin[1][0], fin[1][1]).length === 0);
+var E = R.Echo, e = E.solve(E.hero, E.echo), h = E.hero, k = E.echo; ok('echo', e && e.length === 11); e.forEach(function (d) { var q = E.move(h, k, d); h = q[0]; k = q[1]; }); ok('echo home', E.solved(h, k));
+var H = R.Shelf, far = 0; perms([1, 2, 3, 4, 5]).forEach(function (s) { var a = H.solve(s); ok('shelf', a); far = Math.max(far, a.length); }); console.log('shelf: start takes', H.solve(H.START).length, 'worst', far); ok('shelf starts wrong', H.solve(H.START).length >= 4);
+// saves: a chapter-one save opens, a full one survives, nonsense is dropped
+var old = R.load('{"v":1,"hero":{"tool":"bow","name":"Ada"},"crests":{"flame":true,"stone":true,"song":true},"ended":true,"feathers":[1],"pos":[20,1]}'); ok('old save', old && old.ended && old.area === 'village' && old.pz.supper.length === 5 && !old.done.castle);
+var s = R.fresh({}); s.ended = true; s.area = 'kitchen'; s.got = { candle: true, supper: true, star: true }; s.done = { castle: true, quay: true }; s.pz.wheels = [0, 1, 0]; s.pz.runes = 3; var t = R.load(JSON.stringify(s)); ok('new save', t.area === 'kitchen' && t.done.castle && !t.done.quay && t.pz.wheels.join() === '0,1,0' && t.pz.runes === 3);
+s.pz = { candles: 'x', supper: ['soup', null], beam: [9], wheels: [1.5, 0, 0], geese: [[0, 0]], garland: [[1, 1]], shelf: [1, 1, 1, 1, 1], runes: 99 }; t = R.load(JSON.stringify(s)); ok('broken save', t && t.pz.supper.length === 5 && t.pz.wheels.join() === W.START.join() && t.pz.shelf.join() === H.START.join() && t.pz.runes === 0);
+console.log('FAILED ' + JSON.stringify(bad.filter(function (b, i, a) { return a.indexOf(b) === i; }))); process.exit(bad.length ? 1 : 0);

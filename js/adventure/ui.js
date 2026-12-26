@@ -62,7 +62,7 @@
   function next() {
     if (++talk.i >= talk.lines.length) return end();
     var ln = talk.lines[talk.i], who = talk.look(ln[0]), body = $('k-text'), i = 0, me = talk;
-    $('k-name').textContent = who.name; $('k-role').textContent = who.role; A.frame($('k-face'), who.ch, { anim: 'idle', dir: 'down', f: 0 });
+    $('k-name').textContent = who.name; $('k-role').textContent = who.role; if (who.paint) who.paint($('k-face')); else A.frame($('k-face'), who.ch, { anim: 'idle', dir: 'down', f: 0 });
     $('k-choices').textContent = ''; $('k-more').hidden = true; body.textContent = ''; body.setAttribute('aria-label', ln[1]);
     var shown = el('span', '', ''), rest = el('span', 'ghost', ln[1]); body.append(shown, rest);       // the unread part keeps its space, so lines never jump
     me.full = false; clearInterval(me.t);
@@ -83,10 +83,12 @@
   U.blip = function () {};
 
   // ------------------------------------------------------------------ crests, feathers, messages
-  U.hud = function (s, story) {
+  // view (later chapters): { icons: [{ kind, on, name }], goal }; without it the three crests are shown
+  U.hud = function (s, story, view) {
+    if (view) { U.show('hud', true); $('h-crests').textContent = ''; view.icons.forEach(function (i) { var c = el('canvas'); A.crestCanvas(c, i.kind, i.on); c.title = i.name + (i.on ? ' (done)' : ''); c.setAttribute('role', 'img'); c.setAttribute('aria-label', c.title); $('h-crests').append(c); }); $('h-goal').textContent = view.goal; $('h-feathers').textContent = s.feathers.length + ' / ' + R.FEATHERS; return; }
     U.show('hud', true); var n = R.crestCount(s), box = $('h-crests'); box.textContent = '';
     R.CRESTS.forEach(function (k) { var c = el('canvas'); A.crestCanvas(c, k, s.crests[k]); c.id = 'crest-' + k; c.title = story.CRESTS[k].name + (s.crests[k] ? ' (awake)' : ' (asleep)'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', c.title); box.append(c); });
-    $('h-goal').textContent = s.ended ? 'The gate is open. Wander as you like.' : n === 3 ? 'Step up to the castle gate' : !s.met.knight && !n ? 'Find Ser Bram at the castle gate' : 'Wake the crests: ' + n + ' of 3';
+    $('h-goal').textContent = n === 3 ? 'Step up to the castle gate' : !s.met.knight && !n ? 'Find Ser Bram at the castle gate' : 'Wake the crests: ' + n + ' of 3';
     $('h-feathers').textContent = s.feathers.length + ' / ' + R.FEATHERS;
   };
   var toastT = 0;
@@ -99,26 +101,31 @@
   U.menu = function (on) {
     var open = $('menu').hidden; U.show('menu', open); if (!open) return;
     $('m-back').onclick = function () { U.show('menu', false); }; $('m-look').onclick = function () { U.show('menu', false); on.look(); };
+    var box = $('m-tools'); box.textContent = ''; box.parentNode.hidden = !on.tool; R.CHOICES.tool.forEach(function (t) { var b = el('button', 'opt' + (t.id === on.tool ? ' on' : '')), c = el('canvas', 'tic'); b.type = 'button'; b.dataset.tool = t.id; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', t.id === on.tool); c.width = 26; c.height = 36; A.frame(c, A.hero({ color: 'plum', hat: 'knit', hair: 'curly', skin: 'b', tool: t.id }), { anim: 'idle', dir: 'down', f: 0 }); b.append(c, el('span', '', t.label)); b.onclick = function () { on.tool = t.id; on.swap(t.id); [].forEach.call(box.children, function (o) { var y = o === b; o.classList.toggle('on', y); o.setAttribute('aria-checked', y); }); $('m-how').textContent = t.how; }; box.append(b); });
+    $('m-how').textContent = on.tool ? R.pick('tool', on.tool).how : '';
     $('m-new').onclick = function () { var b = $('m-new'); if (b.dataset.sure) { on.fresh(); return; } b.dataset.sure = '1'; b.textContent = 'Erase this journey? Press again'; setTimeout(function () { delete b.dataset.sure; b.textContent = 'Start over'; }, 4000); };
     $('m-back').focus();
   };
-  U.ending = function (s, on) {
+  U.ending = function (s, on, card) {
     A.frame($('e-hero'), A.hero(s.hero), { anim: 'wave', dir: 'down', f: 1 }); var m = Math.max(1, Math.round(s.seconds / 60));
     $('e-line').textContent = s.hero.name + ' woke three crests with one ' + R.pick('tool', s.hero.tool).label.toLowerCase() + ', and Griffinwood came in to supper.';
     $('e-stats').textContent = m + (m === 1 ? ' minute' : ' minutes') + ', ' + s.feathers.length + ' of ' + R.FEATHERS + ' golden feathers';
+    $('e-title').textContent = card ? card.title : 'Welcome home'; if (card) $('e-line').textContent = card.line; $('e-next').textContent = card ? '' : R.CHAPTERS.academy.live ? 'The gate is open, and so are three more chapters.' : 'The gate is open. Chapter two is through the castle doors.';
     U.show('ending', true); $('e-stay').onclick = function () { U.show('ending', false); on.stay(); }; $('e-new').onclick = function () { U.show('ending', false); on.fresh(); }; $('e-stay').focus();
   };
   U.busy = function () { return !!talk || ['title', 'creator', 'menu', 'ending'].some(function (i) { return !$(i).hidden; }); };
 
   // ------------------------------------------------------------------ input: keys, stick and button become one direction and one press
   var I = (U.input = { x: 0, y: 0, press: null }), down = {}, stick = null;
+  var run = false, held = false; U.running = function () { return run || held; };
+  function runs(v) { run = v; $('b-run').classList.toggle('hot', v); $('b-run').setAttribute('aria-pressed', v); }
   var KEYS = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
   function mix() {
     if (stick) return; var x = (down.r ? 1 : 0) - (down.l ? 1 : 0), y = (down.d ? 1 : 0) - (down.u ? 1 : 0); I.x = x; I.y = y;
   }
   U.listen = function (on) {
     window.addEventListener('keydown', function (e) {
-      if (e.target && e.target.tagName === 'INPUT') return;
+      if (e.target && e.target.tagName === 'INPUT') return; held = e.shiftKey;
       if (e.code === 'Escape') { if (!$('menu').hidden || !U.busy()) on.menu(); e.preventDefault(); return; }
       var k = KEYS[e.code], act = e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter';
       if (talk && act) { if (e.target && e.target.closest && e.target.closest('#k-choices')) { if (e.code === 'KeyE' && !e.repeat) e.target.click(); return; } e.preventDefault(); if (!e.repeat) U.advance(); return; }
@@ -126,10 +133,11 @@
       if (U.busy()) return;
       if (k) { down[k] = true; mix(); e.preventDefault(); } else if (act && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); if (!e.repeat) on.act(); }
     });
-    window.addEventListener('keyup', function (e) { var k = KEYS[e.code]; if (k) { down[k] = false; mix(); } });
-    window.addEventListener('blur', function () { down = {}; mix(); });
+    window.addEventListener('keyup', function (e) { held = e.shiftKey; var k = KEYS[e.code]; if (k) { down[k] = false; mix(); } });
+    window.addEventListener('blur', function () { down = {}; held = false; mix(); });
     $('talk').addEventListener('click', function () { U.advance(); });
     $('b-act').addEventListener('pointerdown', function (e) { e.preventDefault(); if (!U.advance() && !U.busy()) on.act(); });
+    $('b-run').addEventListener('click', function () { runs(!run); $('b-run').blur(); });
     $('b-menu').onclick = function () { if (!talk) on.menu(); };
     // floating stick: appears wherever the thumb lands on the picture
     var pad = $('pad'), base = $('stick'), nub = $('nub'), RAD = 46;

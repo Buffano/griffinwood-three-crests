@@ -61,7 +61,12 @@
   .touch #prompt{bottom:26px;left:16px;transform:none;pointer-events:none;font-size:16px}.touch #prompt kbd{display:none}
   #b-act{display:none;position:fixed;z-index:7;right:20px;bottom:24px;width:84px;height:84px;border-radius:50%;border:3px solid #fff3c8;background:rgba(232,184,74,.55);color:#2b2140;font:bold 17px Georgia,serif;touch-action:none}
   #b-act.hot{background:var(--gold)}.touch #b-act{display:block}
-  .talking #b-act,.talking #prompt,.talking #signs{display:none}
+  #b-run{position:fixed;z-index:7;left:14px;bottom:18px;min-height:44px;padding:6px 14px;border:2px solid var(--edge);border-radius:8px;background:rgba(30,20,55,.85);color:var(--ink);font:bold 15px Georgia,serif;cursor:pointer;touch-action:manipulation}
+  #b-run kbd{margin-left:8px;font:13px Georgia,serif;color:var(--soft)}#b-run.hot{background:var(--gold);color:#2b2140}#b-run.hot kbd{color:#2b2140}
+  .touch #b-run{left:auto;right:28px;bottom:122px;width:68px;height:52px;padding:0}.touch #b-run kbd{display:none}
+  #m-tools .opt{font-size:13px;min-height:88px}.tic{width:39px;height:54px;image-rendering:pixelated}.panel h3{font-size:16px;color:var(--gold);margin-bottom:6px}#m-how{font-size:14px;color:var(--soft);margin-top:6px;min-height:2.9em}
+  @media (max-width:640px){body:not(.touch) #prompt{bottom:78px}}
+  .talking #b-run,.talking #b-act,.talking #prompt,.talking #signs{display:none}
   #stick{position:fixed;left:0;top:0;width:112px;height:112px;border-radius:50%;border:3px solid rgba(255,243,200,.6);background:rgba(29,22,48,.35);opacity:0;pointer-events:none}
   #stick.on{opacity:1}#nub{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:rgba(255,243,200,.85);transform:translate(-50%,-50%)}
 
@@ -103,6 +108,7 @@
 </div>
 <div id="prompt" class="card" hidden><kbd>E</kbd><span id="p-text"></span></div>
 <button id="b-act" type="button" aria-label="Talk or use your tool">Use</button>
+<button id="b-run" type="button" aria-pressed="false">Run<kbd>Shift</kbd></button>
 <div id="toast" class="card" role="status"></div>
 <div id="banner" aria-live="polite"><div id="bn-s"></div><div id="bn-b"></div></div>
 <div id="talk" class="card" hidden role="dialog" aria-label="Conversation">
@@ -124,8 +130,8 @@
   </form>
 </div>
 <div id="menu" class="full" hidden><div class="card panel"><h2>Taking a rest</h2><p>Your journey is saved in this browser.</p>
-  <button class="btn" id="m-back" type="button">Back to the village</button><div class="row" id="m-sound"></div><button class="btn plain" id="m-look" type="button">Change look or tool</button><button class="btn plain" id="m-new" type="button">Start over</button></div></div>
-<div id="ending" class="full" hidden><div class="card panel"><canvas id="e-hero" width="26" height="36"></canvas><h2>Welcome home</h2><p id="e-line"></p><p id="e-stats"></p><p>Chapter two begins beyond the gate.</p>
+  <button class="btn" id="m-back" type="button">Back to the game</button><div><h3>Your tool</h3><div class="opts" id="m-tools" role="radiogroup" aria-label="Your tool"></div><p id="m-how"></p></div><div class="row" id="m-sound"></div><button class="btn plain" id="m-look" type="button">Change look</button><button class="btn plain" id="m-new" type="button">Start over</button></div></div>
+<div id="ending" class="full" hidden><div class="card panel"><canvas id="e-hero" width="26" height="36"></canvas><h2 id="e-title">Welcome home</h2><p id="e-line"></p><p id="e-stats"></p><p id="e-next"></p>
   <button class="btn" id="e-stay" type="button">Keep exploring</button><button class="btn plain" id="e-new" type="button">Play again with a new hero</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
@@ -140,6 +146,10 @@
 <script src="js/adventure/story.js"></script>
 <script src="js/adventure/art.js"></script>
 <script src="js/adventure/ui.js"></script>
+<script src="js/adventure/rules2.js"></script>
+<script src="js/adventure/story2.js"></script>
+<script src="js/adventure/art2.js"></script>
+<script src="js/adventure/places.js"></script>
 <script src="js/adventure/game.js"></script>
 </body>
 </html>
