@@ -1,5 +1,5 @@
 /* node tests/velmarrow.js : rules of the Velmarrow chapters, without a browser. Ends with FAILED []. */
-var R = require('../js/adventure/rules3.js'), bad = []; function ok(n, v) { if (!v) bad.push(n); }
+var R = require('../js/adventure/rules5.js'), bad = []; function ok(n, v) { if (!v) bad.push(n); }
 var S = R.Sorry, G = R.Gutter, C = R.Clouds, ans = S.SETS.map(function (s, n) { return S.answer(n); }); ok('one honest bandit ' + ans, ans.slice().sort().join() === '0,1,2');
 ok('gutter goal', G.solved(G.GOAL)); ok('gutter starts wrong', !G.solved(G.START)); var t = G.START.slice(), n = 0, h; while ((h = G.hint(t)) >= 0 && n++ < 80) t[h] = G.turn(t[h]); ok('gutter hints lead home', G.solved(t)); console.log('gutter: turns', n);
 G.START.forEach(function (v, i) { var a = v, m = 0; while (a !== G.GOAL[i] && m++ < 4) a = G.turn(a); ok('gutter tile ' + i, a === G.GOAL[i]); });
@@ -7,4 +7,21 @@ for (n = 0; n < C.PERIOD; n++) if (!C.wet(C.FROM[0], C.FROM[1], n)) ok('cake fro
 var w = C.solve(C.FROM, 0); ok('cake', w); console.log('cake: steps', w.length - 1); w.forEach(function (c, i) { if (i) ok('dry step ' + i, !C.hit(w[i - 1], c, i - 1)); });
 var s = R.fresh({}); s.ended = true; s.crests = { flame: true, stone: true, song: true }; s.pz.sorry = 2; s.pz.gutter[3] = G.turn(s.pz.gutter[3]); s.got.key = true; s.area = 'canal'; var o = R.load(JSON.stringify(s)); ok('save', o.pz.sorry === 2 && o.pz.gutter.join() === s.pz.gutter.join() && o.got.key && o.area === 'canal');
 s.pz.gutter = [99]; s.pz.sorry = 'x'; o = R.load(JSON.stringify(s)); ok('odd save', o.pz.sorry === 0 && o.pz.gutter.join() === G.START.join()); delete s.pz; ok('older save', R.load(JSON.stringify(s)).pz.gutter.length === 20);
+// ---- chapter six
+var P = R.Pour, B = R.Crates, H = R.Hours, m = P.solve(P.START), v = P.START; ok('pour takes a while', m.length === 11); m.forEach(function (q) { v = P.pour(v, q[0], q[1]); }); ok('pour', P.solved(v));
+var c = B.START.slice(), b = B.solve(c); ok('crates', b && b.length === 9); b.forEach(function (q) { c[q.i] = B.push(c, q.i, q.d); }); ok('crates home', B.solved(c));
+(function () { var seen = {}, l = [B.START], i, j, d, dead = 0, tried = 0; seen[B.START] = 1; for (i = 0; i < l.length && i < 400; i++) { if (i % 20 === 0) { tried++; if (!B.solve(l[i])) dead++; } for (j = 0; j < 3; j++) for (d = 0; d < 4; d++) { var n = B.push(l[i], j, d), e = l[i].slice(); if (n < 0) continue; e[j] = n; if (!seen[e]) { seen[e] = 1; l.push(e); } } } console.log('crates: dead ends', dead, 'of', tried); })();
+var f = H.all([], 99); console.log('hours: ways', f.length, 'shortest', Math.min.apply(null, f.map(function (x) { return x.length; }))); ok('hours', f.length > 0 && f.length < 5 && H.finish([]));
+s = R.fresh({}); s.pz.pour = [5, 7, 0]; s.pz.crates = [16, 24, 3]; s.pz.hours = [0, 1]; s.ended = true; s.crests = { flame: true, stone: true, song: true }; o = R.load(JSON.stringify(s)); ok('save six', o.pz.pour.join() === '5,7,0' && o.pz.crates.join() === '16,24,3' && o.pz.hours.join() === '0,1');
+s.pz.pour = [9, 9, 9]; s.pz.crates = [9, 9, 9]; s.pz.hours = [7]; o = R.load(JSON.stringify(s)); ok('odd save six', o.pz.pour.join() === P.START.join() && o.pz.crates.join() === B.START.join() && !o.pz.hours.length);
+// ---- chapters seven to nine
+var play = function (name, s0, solve, step, done, len) { var l = solve(s0), s = s0; ok(name + ' ' + (l && l.length), l && l.length === len); (l || []).forEach(function (m) { s = step(s, m); }); ok(name + ' home', s && done(s)); };
+play('choir', R.Choir.START, R.Choir.solve, R.Choir.flip, R.Choir.solved, 7); play('bells', R.Bells.START, R.Bells.solve, R.Bells.pull, R.Bells.solved, 15);
+play('guard', R.Guard.START, R.Guard.solve, function (s, i) { return R.Guard.move(s, i).s; }, R.Guard.solved, 15); play('mosaic', R.Mosaic.START, R.Mosaic.solve, R.Mosaic.slide, R.Mosaic.solved, 16);
+play('guests', R.Guests.START, R.Guests.solve, R.Guests.cross, R.Guests.solved, 5); play('rafts', R.Rafts.START, R.Rafts.solve, function (s, m) { return R.Rafts.move(s, m[0], m[1]); }, R.Rafts.solved, 21);
+ok('one rose answer', R.Roses.all().length === 1 && R.Roses.solved(R.Roses.all()[0])); ok('mosaic fair', R.Mosaic.fair(R.Mosaic.START));
+(function () { var C = R.Crabs, open = C.OPEN.slice(), n, k = 0; while (!C.solved(open) && (n = C.next(open)) >= 0 && k++ < 40) { ok('crab at ' + n, C.CRABS.indexOf(n) < 0); open.push(n); } ok('crabs by logic alone', C.solved(open)); console.log('crabs: patches', k); })();
+(function () { var D = R.Door, tries = [[0, 0, 1, 1]], k = 1; while (D.mark(tries[tries.length - 1])[0] < 4 && k++ < 12) tries.push(D.fits(tries)[0]); ok('door', D.mark(tries[tries.length - 1])[0] === 4); console.log('door: tries', k); })();
+s = R.fresh({}); s.ended = true; s.crests = { flame: true, stone: true, song: true }; s.pz.choir = [1, 2, 3, 4, 6, 5]; s.pz.rafts = R.Rafts.move(R.Rafts.START, R.Rafts.solve(R.Rafts.START)[0][0], R.Rafts.solve(R.Rafts.START)[0][1]); s.pz.roses = [2, 11]; s.pz.tries = [[1, 2, 3, 4]]; s.pz.crabs = [1]; o = R.load(JSON.stringify(s)); ['choir', 'rafts', 'roses', 'tries', 'crabs'].forEach(function (k) { ok('save ' + k, JSON.stringify(o.pz[k]) === JSON.stringify(s.pz[k])); });
+s.pz.choir = [1, 1, 1, 1, 1, 1]; s.pz.rafts = [0]; s.pz.roses = [16]; s.pz.mosaic = [2, 1, 3, 4, 5, 6, 7, 8, 0]; s.pz.crabs = [5]; o = R.load(JSON.stringify(s)); ok('odd save seven', o.pz.choir.join() === R.Choir.START.join() && o.pz.rafts.length === 9 && !o.pz.roses.length && o.pz.mosaic.join() === R.Mosaic.START.join() && !o.pz.crabs.length);
 console.log('FAILED ' + JSON.stringify(bad)); process.exit(bad.length ? 1 : 0);

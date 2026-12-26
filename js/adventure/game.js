@@ -6,7 +6,7 @@
   'use strict';
   var GW = window.GW, R = GW.AdvRules, ST = GW.AdvStory, U = GW.AdvUI, A = GW.AdvArt, KEY = 'griffinwood-adventure-v1';
   var ORG = { x: 0, y: 0 }, depth = GW.depth, G = null, k2 = R.key;
-  function iso(gx, gy) { return { x: (gx - gy) * 32 + ORG.x, y: (gx + gy) * 16 + ORG.y }; }      // the village is at 0, 0; every other place has its own corner of the world
+  function iso(gx, gy) { return { x: (gx - gy) * 32 + ORG.x, y: (gx + gy) * 16 + ORG.y - (ORG.up ? ORG.up(gx, gy) : 0) }; }      // the village is at 0, 0; every other place has its own corner of the world
   function safe(f) { try { return f(); } catch (e) { console.warn('[adventure]', e); return null; } }
   function sfx(n) { safe(function () { GW.Audio.sfx(n); }); }
   U.blip = sfx;
@@ -25,8 +25,8 @@
     });
   }
 
-  GW.AdvKit = { iso: iso, depth: depth, org: function (o) { ORG = { x: o.x, y: o.y }; }, ring: ring, sfx: sfx, store: store };
-  GW.AdvPlaces.load(['adventure/chapters', 'adventure/chapter5', 'adventure/chapter6'], boot, function () { document.getElementById('load').textContent = 'Something did not load. Please refresh the page.'; });
+  GW.AdvKit = { iso: iso, depth: depth, org: function (o) { ORG = o; }, ring: ring, sfx: sfx, store: store };
+  GW.AdvPlaces.load(['adventure/chapters', 'adventure/chapter5', 'adventure/chapter6', 'adventure/chapter7'], boot, function () { document.getElementById('load').textContent = 'Something did not load. Please refresh the page.'; });
 
   function boot() {
   // the village as it is, with the lawn by the castle wall cleared for Marjorie's stones

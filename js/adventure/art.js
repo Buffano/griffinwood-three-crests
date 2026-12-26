@@ -6,7 +6,7 @@
   'use strict';
   var GW = (window.GW = window.GW || {}), A = (GW.AdvArt = {}), K = null;
   A.BELL = [0xf07a8c, 0xf2c04a, 0x62c6a0, 0x7f9cf0];
-  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078, key: 0xf0c24c, gutter: 0x86d4f8, cake: 0xf6b8cc, water: 0x7cc4e8, books: 0xd98a5a, hours: 0xf2d27a };
+  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078, key: 0xf0c24c, gutter: 0x86d4f8, cake: 0xf6b8cc, water: 0x7cc4e8, books: 0xd98a5a, hours: 0xf2d27a, choir: 0x8fd078, bells: 0xf0c24c, roses: 0xe8707a, guard: 0xa87ad0, mosaic: 0x6fb0e0, guests: 0xf0a860, rafts: 0xc8935a, crabs: 0xf0805a, door: 0x7fc8f0 };
 
   A.hero = function (h) {
     var R = GW.AdvRules, c = R.pick('color', h.color), hr = R.pick('hair', h.hair);
@@ -99,6 +99,15 @@
     if (kind === 'water') { b.rows(5, [[4, 15], [4, 15], [5, 14], [6, 13], [8, 11]], c); b.hline(5, 5, 14, hi); b.vline(9, 10, 13, c); b.hline(3, 7, 7, hi); b.hline(2, 11, 11, hi); }
     if (kind === 'books') { b.rect(4, 9, 12, 3, c); b.hline(9, 5, 15, hi); b.rect(5, 5, 10, 3, c); b.hline(5, 6, 14, hi); b.hline(3, 7, 12, c); }
     if (kind === 'hours') { b.rows(3, [[8, 11], [6, 13], [5, 14], [5, 14], [5, 14], [5, 14], [6, 13], [8, 11]], c); b.vline(9, 4, 7, 0x3a2c50); b.hline(7, 9, 12, 0x3a2c50); }
+    if (kind === 'choir') { b.rows(5, [[5, 7], [4, 15], [4, 15], [4, 15], [5, 14], [6, 13]], c); b.rect(12, 4, 3, 2, c); b.px(6, 5, 0x2b1c30); b.px(13, 5, 0x2b1c30); b.hline(9, 7, 12, hi); }
+    if (kind === 'bells') { b.rows(3, [[9, 10], [7, 12], [6, 13], [6, 13], [6, 13], [5, 14], [4, 15]], c); b.vline(7, 5, 8, hi); b.rect(9, 11, 2, 1, hi); }
+    if (kind === 'roses') { b.rows(3, [[8, 11], [6, 13], [6, 13], [7, 12], [8, 11]], c); b.pxs([[9, 5], [10, 4], [8, 4]], hi); b.vline(9, 8, 12, lit ? 0x5fae4a : c); b.pxs([[7, 10], [8, 10], [11, 9], [10, 10]], lit ? 0x5fae4a : c); }
+    if (kind === 'guard') { b.rows(3, [[8, 11], [7, 12], [6, 13], [6, 13], [6, 13], [6, 13]], c); b.hline(7, 7, 12, 0x2b1c30); b.vline(9, 1, 3, hi); b.rows(9, [[5, 14], [4, 15], [4, 15]], c); }
+    if (kind === 'mosaic') { b.rect(4, 3, 3, 3, c); b.rect(8, 3, 3, 3, hi); b.rect(12, 3, 3, 3, c); b.rect(4, 7, 3, 3, hi); b.rect(8, 7, 3, 3, c); b.rect(4, 11, 3, 2, c); b.rect(8, 11, 3, 2, hi); }
+    if (kind === 'guests') { b.rows(3, [[8, 11], [6, 13], [4, 15], [3, 16]], c); b.hline(4, 7, 9, hi); b.vline(9, 6, 12, c); b.px(10, 12, c); }
+    if (kind === 'rafts') { [4, 7, 10].forEach(function (y) { b.hline(y, 3, 16, c); b.hline(y + 1, 3, 16, hi); }); b.vline(10, 1, 4, c); b.rect(11, 1, 3, 2, hi); }
+    if (kind === 'crabs') { b.rows(6, [[6, 13], [5, 14], [5, 14], [6, 13]], c); b.rect(3, 3, 2, 3, c); b.rect(15, 3, 2, 3, c); b.pxs([[4, 11], [6, 11], [13, 11], [15, 11]], c); b.px(8, 7, 0x2b1c30); b.px(11, 7, 0x2b1c30); }
+    if (kind === 'door') { b.rows(2, [[7, 12], [5, 14], [4, 15], [4, 15], [4, 15], [4, 15], [4, 15], [4, 15], [4, 15], [4, 15], [4, 15]], c); b.rect(9, 5, 2, 3, 0x2b1c30); b.vline(9, 8, 9, 0x2b1c30); b.vline(10, 8, 9, 0x2b1c30); b.vline(5, 5, 11, hi); }
     if (kind === 'cake') { b.rows(6, [[5, 14], [4, 15], [4, 15], [4, 15], [4, 15], [4, 15]], c); b.hline(8, 4, 15, hi); b.rect(9, 3, 2, 2, lit ? 0xd9483f : c); b.hline(5, 6, 13, hi); }
     if (kind === 'book') { b.rows(4, [[4, 8], [4, 9], [4, 9], [4, 9], [4, 9], [4, 9], [5, 9]], c); b.rows(4, [[11, 15], [10, 15], [10, 15], [10, 15], [10, 15], [10, 15], [10, 14]], hi); }
   }

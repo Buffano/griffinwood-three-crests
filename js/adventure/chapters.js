@@ -34,7 +34,7 @@
   // ------------------------------------------------------------------ coming and going
   function person(S, id, pl) {
     var d = ST.CAST[id], p = iso(d.at[0], d.at[1]), key = 'gw-char-' + id, look;
-    if (pl && pl.sheet) {
+    if (pl && pl.sheet && pl.sheet(d.sheet || id)) {
       key = pl.sheet(d.sheet || id); ['down', 'up', 'left', 'right'].forEach(function (f) { if (!S.anims.exists(id + '-idle-' + f)) S.anims.create({ key: id + '-idle-' + f, frames: [0, 1, 0, 2].map(function (n) { return { key: key, frame: 'idle-' + f + '-' + n }; }), frameRate: 2, repeat: -1 }); });
       d.paint = function (cv) { var g = cv.getContext('2d'), fr = S.textures.getFrame(key, 'idle-down-0'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(fr.source.image, fr.cutX, fr.cutY, 26, 36, 0, 0, 26, 36); };
     } else if (d.look) { d.look.id = id; GW.Sprites.build(S, d.look); }
@@ -96,7 +96,7 @@
 
   // ------------------------------------------------------------------ the village side: three doors and the windlass
   M.outside = function () {
-    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S); A.make3(S); if (A.make4) A.make4(S);
+    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S); A.make3(S); A.make4(S); A.make5(S);
     d = person(S, 'dunstan'); S.home.dunstan = d; S.shut.add('12,2');
     S.wheels = [[13, 2], [14, 2], [15, 2]].map(function (c) { S.shut.add(k2(c[0], c[1])); return prop(S, c[0], c[1], 'adv-wheel', 'f0', 31 / 36); });
     S.things = S.wheels.map(function (w, i) { return { x: 13 + i, y: 2, tool: true, text: function () { return R.CHAPTERS.quay.live && S.S.ended && !S.S.got.wheel ? 'Turn the wheel' : ''; }, fn: function () { S.turnWheel(i); } }; });

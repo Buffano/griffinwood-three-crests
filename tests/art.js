@@ -1,0 +1,3 @@
+/* node tests/art.js : no two props may share a texture name. Ends with FAILED []. */
+var fs = require('fs'), seen = {}, bad = []; fs.readdirSync('js/adventure').filter(function (f) { return /^art/.test(f); }).forEach(function (f) { (fs.readFileSync('js/adventure/' + f, 'utf8').match(/\bt(ex)?\((S|scene), '(adv|gw)-[\w-]+'/g) || []).forEach(function (m) { var k = m.match(/'(.*)'/)[1]; if (seen[k]) bad.push(k + ' in ' + seen[k] + ' and ' + f); seen[k] = f; }); });
+console.log(Object.keys(seen).length + ' textures'); console.log('FAILED ' + JSON.stringify(bad)); process.exit(bad.length ? 1 : 0);

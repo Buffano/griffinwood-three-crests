@@ -3,7 +3,7 @@
   'use strict';
   var GW = window.GW, R = GW.AdvRules, ST = GW.AdvStory, U = GW.AdvUI, M = GW.AdvChapters, K = GW.AdvKit, iso = K.iso, depth = K.depth, ring = K.ring, sfx = K.sfx, k2 = R.key, SET = M.SET, X = M.EXTRA, prop = X.prop, flat = X.flat;
   R.CHAPTERS.oldq.live = true; X.first.oldq = 'oldq'; X.icon.oldq = 'hours'; X.lead.oldq = 'The Old Quarter is open, past the Rainmarket.'; X.doors.oldq = X.doors.canal;
-  M.PLACES.oldq = { chap: 'oldq', map: 'OldQ', js: X.ART.concat('canal', 'oldquarter'), t: 0.42, name: 'The Old Quarter', at: [27, 10], face: 'left', exits: [{ at: [29, 9], to: 'canal', arrive: [4, 12], label: 'Grand Canal' }] };
+  M.PLACES.oldq = { chap: 'oldq', map: 'OldQ', js: X.ART.concat('canal', 'oldquarter'), t: 0.42, name: 'The Old Quarter', at: [27, 10], face: 'left', exits: [{ at: [29, 9], to: 'canal', arrive: [4, 12], label: 'Grand Canal' }, { at: [1, 17], to: 'heights', arrive: [6, 18], label: 'Cathedral Heights', need: function (s) { return !!s.done.oldq; }, no: 'The steps up to Cathedral Heights are being scrubbed. They\'ll be dry, or as near as it gets, once the clock is going.' }] };
   M.MAPS.OldQ = { ox: 78000, prep: function (m) { m.layout.washing = m.layout.washing.slice(1); }, gone: ['x2', 'x3', 'x4', 'x5', 'x6', 'h10'],
     free: (function () {
       var gone = ['x2', 'x3', 'x4', 'x5', 'x6', 'h10'], hs = null;

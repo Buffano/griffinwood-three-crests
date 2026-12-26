@@ -30,10 +30,10 @@
   // an outdoor map from the village game: its scenery stays, its own townsfolk step aside for ours
   X.map = function (S, pl) {
     var d = pl.def, m = MAPS[d.map], N = GW[d.map], st, keep = d.keep || []; GW.RoadTrip.tidySoon = function () {}; if (m.prep) m.prep(N, S); N.install(S, { getTime: function () { return pl.t; }, isFound: function () { return false; }, onEgg: function () {}, onSight: function () {}, onInfo: function () {} }); N._build(); st = N._state(); st.zones.length = 0;
-    pl.org = { x: m.ox, y: 0 }; pl.box = (N._K && N._K.BOUNDS) || { x: 53280, y: -320, w: 1760, h: 1220 }; pl.lift = function (x, y) { return m.lift(x, y); };
+    pl.org = { x: m.ox, y: 0, up: m.up }; pl.box = (N._K && N._K.BOUNDS) || { x: 53280, y: -320, w: 1760, h: 1220 }; pl.lift = m.lift && function (x, y) { return m.lift(x, y); };
     pl.ground = function (x, y, r) { return m.free(x - r, y - r) && m.free(x + r, y - r) && m.free(x - r, y + r) && m.free(x + r, y + r); };
-    pl.sheet = function (id) { return st.people.filter(function (a) { return a.id === id; })[0].key; };
-    var away = []; st.people.forEach(function (a) { if (['tally', 'fenn', 'boatman'].concat(keep).indexOf(a.id) < 0) away.push(a.img, a.shadow); }); [st.pack, st.mCloud, st.mRain].concat(st.lotBushes || []).forEach(function (o) { if (o) away.push(o); }); (m.gone || []).forEach(function (h) { var o = st.houses[h]; away.push(o.img); if (o.glow) away.push(o.glow); });
+    pl.sheet = function (id) { var a = st.people.filter(function (a) { return a.id === id; })[0]; return a && a.key; };
+    var away = []; st.people.forEach(function (a) { if (['tally', 'fenn', 'boatman'].concat(keep).indexOf(a.id) < 0) away.push(a.img, a.shadow); }); [st.pack, st.mCloud, st.mRain].concat(st.lotBushes || []).forEach(function (o) { if (o) away.push(o); }); (m.hide || []).forEach(function (c) { var q = { x: (c[0] - c[1]) * 32 + m.ox, y: (c[0] + c[1]) * 16 - (m.up ? m.up(c[0], c[1]) : 0) }; st.objs.forEach(function (o) { if (o.type === 'Image' && Math.abs(o.x - q.x) < 3 && Math.abs(o.y - q.y) < 3) away.push(o); }); }); (m.gone || []).forEach(function (h) { var o = st.houses[h]; away.push(o.img); if (o.glow) away.push(o.glow); });
     pl.north = { enter: function (o) { N.enter({ fade: o.fade }); }, leave: function (o) { N.leave(o); }, _state: function () { return st; }, update: function (now, dt) { N.update(now, dt); away.forEach(function (o) { o.setVisible(false); }); } };
     pl.tall = st.objs.filter(function (o) { return o.type === 'Image' && o.displayHeight > 90 && o.displayWidth < 420 && o.depth > 0 && o.depth < 800 && away.indexOf(o) < 0; }); pl.tall.forEach(function (o) { o.advA = o.alpha; });
   };
@@ -41,6 +41,11 @@
   function flat(S, x, y, key, f) { var p = iso(x, y); return S.add.image(p.x, p.y, key, f).setScale(2).setDepth(-850); }
 
   X.prop = prop; X.flat = flat;
+  X.words = function (S, x, y, t, size) { return S.add.text(x, y, t, { fontFamily: 'Georgia, serif', fontSize: (size || 15) + 'px', fontStyle: 'bold', color: '#fff3c8', stroke: '#2a1d49', strokeThickness: 4 }).setOrigin(0.5).setResolution(2); };
+  X.yard = function (S, x0, y0, w, h, line, fill, alpha) { var g = S.add.graphics().setDepth(-852), i, a, b, q = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]].map(function (c) { return iso(c[0] - 0.5, c[1] - 0.5); }); g.fillStyle(fill, alpha); g.fillPoints(q, true); g.lineStyle(1, 0xc8d4f4, 0.25); for (i = 1; i < w; i++) { a = iso(x0 + i - 0.5, y0 - 0.5); b = iso(x0 + i - 0.5, y0 + h - 0.5); g.lineBetween(a.x, a.y, b.x, b.y); } for (i = 1; i < h; i++) { a = iso(x0 - 0.5, y0 + i - 0.5); b = iso(x0 + w - 0.5, y0 + i - 0.5); g.lineBetween(a.x, a.y, b.x, b.y); } g.lineStyle(4, line, 0.95); g.strokePoints(q, true); return g; };
+  X.fig = function (S, pl, id, x, y) { var p = iso(x, y), im = S.add.image(p.x, p.y + 4, pl.sheet(id), 'idle-down-0').setScale(2).setOrigin(0.5, 1).setDepth(depth(x, y) + 4); im.sh = S.add.image(p.x, p.y, 'gw-shadow').setScale(2).setDepth(-440); return im; };
+  X.solid = function (houses, extra, lamps) { var b = houses.map(function (h) { return [h.gx, h.gy, h.o.A, h.o.B]; }).concat(extra || []); return function (x, y) { return b.some(function (h) { return x > h[0] - 0.04 && x < h[0] + h[2] + 0.04 && y > h[1] - 0.04 && y < h[1] + h[3] + 0.04; }) || (lamps || []).some(function (l) { return Math.hypot(l[0] - x, l[1] - y) < 0.45; }); }; };
+  X.keep = function (map, gone) { var h = GW[map]._state().houses; return Object.keys(h).filter(function (k) { return (gone || []).indexOf(k) < 0; }).map(function (k) { return h[k].h; }); };
   // ------------------------------------------------------------------ the Sorry Lot
   SET.road = function (pl) {
     var S = this, z = S.S.pz, AT = [[5, 12], [7, 11], [9, 10]], WHO = R.Sorry.WHO; AT.forEach(function (c) { pl.block.add(k2(c[0], c[1])); }); pl.bushes = AT.map(function (c) { return prop(S, c[0], c[1], 'adv-gorse', 'f0', 11 / 15); });

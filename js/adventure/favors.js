@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var GW = window.GW, R = GW.AdvRules, ST = GW.AdvStory, DONE = 99;
-  R.PENNIES = [['royal', 3, 6], ['kitchen', 4, 6], ['tower', 7, 0], ['quay', 28, 12], ['quay', 2, 19], ['quay', 28, 20], ['hall', 2, 2], ['library', 7, 0], ['charms', 9, 3], ['runes', 9, 8], ['road', 14, 10], ['canal', 26, 20], ['canal', 2, 13], ['oldq', 28, 19], ['oldq', 3, 19]];
+  R.PENNIES = [['royal', 3, 6], ['kitchen', 4, 6], ['tower', 7, 0], ['quay', 28, 12], ['quay', 2, 19], ['quay', 28, 20], ['hall', 2, 2], ['library', 7, 0], ['charms', 9, 3], ['runes', 9, 8], ['road', 14, 10], ['canal', 26, 20], ['canal', 2, 13], ['oldq', 28, 19], ['oldq', 3, 19], ['heights', 2, 5], ['heights', 26, 11]];
   R.FAVORS = {
     specs: { who: 'tobiah', name: 'The King\'s spectacles', steps: [{ find: ['library', 8, 6], art: 'specs', got: 'The King\'s spectacles! They were marking page nine.' }],
       ask: [['tobiah', '{name}, a quiet word. I have lost my reading spectacles. I have been nodding at letters for a week.'], ['tobiah', 'I had them at the Academy library, by the shelves. Please don\'t tell Maelis. She has seen me nodding.']],
