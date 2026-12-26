@@ -13,13 +13,13 @@
     royal:   { chap: 'castle', room: 'royal', js: ['interior', 'interior-royal'], t: 0.86, name: 'The Royal Hall', at: [1, 4], face: 'right', shut: [[0, 6], [12, 0]], exits: [{ at: [0, 4], to: 'village', arrive: [20, 2], label: 'Outside' }, { at: [0, 1], to: 'kitchen', arrive: [9, 1], label: 'Kitchen' }, { at: [12, 6], to: 'tower', arrive: [1, 6], label: 'Tower' }] },
     kitchen: { chap: 'castle', room: 'kitchen', js: ['interior', 'interior-kitchen'], t: 0.8, name: 'The Royal Kitchen', at: [9, 1], face: 'down', shut: [[0, 5], [0, 6], [1, 6], [8, 5], [8, 2], [8, 3], [9, 3], [1, 1], [2, 1]], exits: [{ at: [9, 0], to: 'royal', arrive: [0, 2], label: 'Hall' }] },
     tower:   { chap: 'castle', room: 'royal-tower', js: ['interior', 'interior-royal', 'interior-tower'], t: 0.95, name: 'The Tower Lookout', at: [1, 6], face: 'right', shut: [[3, 0], [3, 1], [0, 3], [1, 3]], exits: [{ at: [0, 6], to: 'royal', arrive: [11, 6], label: 'Down' }] },
-    quay:    { chap: 'quay', js: ['island-art', 'north-art', 'north-art2', 'northvillage'], t: 0.36, name: 'Griffinwood Quay', at: [12, 2], face: 'left', exits: [{ at: [12, 1], to: 'village', arrive: [16, 2], label: 'Courtyard' }] },
+    quay:    { chap: 'quay', js: ['island-art', 'wood-art', 'forest', 'orchard-art', 'north-art', 'north-art2', 'northvillage'], t: 0.36, name: 'Griffinwood Quay', at: [12, 2], face: 'left', exits: [{ at: [12, 1], to: 'village', arrive: [16, 2], label: 'Courtyard' }, { at: [28, 21], to: 'forest', arrive: [4, 17], label: 'The Old Wood', need: function (s) { return !!s.done.quay; }, no: 'The woodland trail. Best to finish what you started on the Quay first.' }, { at: [21, 21], to: 'orchard', arrive: [10, 17], label: 'Applecross Hill', need: function (s) { return !!s.done.quay; }, no: 'The apple cart. Best to finish what you started on the Quay first.' }] },
     hall:    { chap: 'academy', room: 'hall', js: ['interior', 'interior-hall'], t: 0.42, name: 'The Wizard Hall', at: [1, 6], face: 'right', shut: [], exits: [{ at: [0, 6], to: 'village', arrive: [2, 14], label: 'Outside' }, { at: [0, 2], to: 'library', arrive: [1, 5], label: 'Library' }, { at: [3, 4], to: 'charms', arrive: [1, 7], label: 'Charms' }, { at: [11, 6], to: 'runes', arrive: [1, 7], label: 'Runes' }] },
     library: { chap: 'academy', room: 'library', js: ['interior', 'interior-library'], t: 0.42, name: 'The Library', at: [1, 5], face: 'right', shut: [[1, 1], [2, 1], [1, 4], [2, 6], [4, 2]], exits: [{ at: [0, 5], to: 'hall', arrive: [1, 2], label: 'Hall' }] },
     charms:  { chap: 'academy', room: 'class-charms', js: ['interior', 'interior-classrooms'], t: 0.42, name: 'Charms', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [3, 5], label: 'Hall' }] },
     runes:   { chap: 'academy', room: 'class-runes', js: ['interior', 'interior-classrooms2'], t: 0.42, name: 'Runes and Riddles', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [10, 6], label: 'Hall' }] }
   };
-  var NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], X = { hint: {}, reset: {}, finale: {}, arrives: {}, icon: { castle: 'supper', quay: 'goose', academy: 'book', canal: 'gutter' }, lead: { canal: 'The West Gate is open. Velmarrow is that way.' }, doors: { canal: [1, 19, 'West Gate'] } };      // X: what later chapter files plug in
+  var NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'], X = { hint: {}, reset: {}, finale: {}, arrives: {}, icon: { castle: 'supper', quay: 'goose', academy: 'book', canal: 'gutter' }, lead: { canal: 'The West Gate is open. Velmarrow is that way.' }, doors: { canal: [1, 19, 'West Gate'] } };      // X: what later chapter files plug in
   var ACTS = [['castle', 'quay', 'academy'], ['canal', 'oldq', 'heights', 'crown', 'sunken'], ['forest', 'garden', 'orchard']];
   var FIRST = { castle: 'royal', quay: 'quay', academy: 'hall', canal: 'canal' };
   M.PLACES = PLACES; M.EXTRA = X; X.first = FIRST; X.ACTS = ACTS;
@@ -37,6 +37,9 @@
     if (pl && pl.sheet && pl.sheet(d.sheet || id)) {
       key = pl.sheet(d.sheet || id); ['down', 'up', 'left', 'right'].forEach(function (f) { if (!S.anims.exists(id + '-idle-' + f)) S.anims.create({ key: id + '-idle-' + f, frames: [0, 1, 0, 2].map(function (n) { return { key: key, frame: 'idle-' + f + '-' + n }; }), frameRate: 2, repeat: -1 }); });
       d.paint = function (cv) { var g = cv.getContext('2d'), fr = S.textures.getFrame(key, 'idle-down-0'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(fr.source.image, fr.cutX, fr.cutY, 26, 36, 0, 0, 26, 36); };
+    } else if (d.beast) {                                                               // a creature or a thing from a village map: one or more whole pictures
+      var ks = [], bi; for (bi = 0; S.textures.exists(d.beast + bi); bi++) ks.push(d.beast + bi); if (!ks.length) ks = [d.beast]; key = ks[0]; ['down', 'up', 'left', 'right'].forEach(function (f) { if (!S.anims.exists(id + '-idle-' + f)) S.anims.create({ key: id + '-idle-' + f, frames: ks.map(function (q) { return { key: q }; }), frameRate: d.rate || 2, repeat: -1 }); });
+      d.paint = function (cv) { var g = cv.getContext('2d'), im = S.textures.get(key).getSourceImage(), z = Math.min(1, 26 / im.width, 34 / im.height), w = Math.round(im.width * z), h = Math.round(im.height * z); g.imageSmoothingEnabled = z < 1; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, Math.round(13 - w / 2), Math.round(18 - h / 2), w, h); };
     } else if (d.look) { d.look.id = id; GW.Sprites.build(S, d.look); }
     else {
       Object.keys(P._defs).forEach(function (r) { (P._defs[r].people || []).forEach(function (q) { if (q.look.key === (d.room || id)) look = q.look; }); }); key = 'gwi-p-' + look.key; var L = GW.Interior._lib, sh = L.paintPerson(look), tx = L.crisp(S, key, sh.c);
@@ -65,7 +68,7 @@
     K.org(pl.org); pl.open = function (x, y) { return !pl.block.has(k2(x, y)) && pl.ground(x, y, 0.29); };
     pl.fits = function (x, y, r) { return pl.ground(x, y, r) && !pl.block.has(k2(Math.round(x - r), Math.round(y - r))) && !pl.block.has(k2(Math.round(x + r), Math.round(y - r))) && !pl.block.has(k2(Math.round(x - r), Math.round(y + r))) && !pl.block.has(k2(Math.round(x + r), Math.round(y + r))); };
     Object.keys(ST.CAST).forEach(function (c) { if (ST.CAST[c].area === id) { pl.people[c] = person(S, c, pl); pl.block.add(k2(ST.CAST[c].at[0], ST.CAST[c].at[1])); } });
-    d.exits.forEach(function (e) { var p = iso(e.at[0], e.at[1]); var im = flat(S, e.at[0], e.at[1], 'adv-mat').setDepth(-700), tx = label(S, p.x, p.y - 26, e.label); if (e.need) pl.gates = (pl.gates || []).concat(function () { var y = e.need(S.S); im.setAlpha(y ? 1 : 0.45); tx.setAlpha(y ? 1 : 0.6); }); pl.exits.push(e); });
+    d.exits.forEach(function (e) { var p = iso(e.at[0], e.at[1]); var im = flat(S, e.at[0], e.at[1], 'adv-mat').setDepth(-700), tx = label(S, p.x, p.y - 26, e.label); if (e.need) pl.gates = (pl.gates || []).concat(function () { var y = e.need(S.S); im.setAlpha(y ? 1 : e.secret ? 0 : 0.45); tx.setAlpha(y ? 1 : e.secret ? 0 : 0.6); }); pl.exits.push(e); });
     if (SET[id]) SET[id].call(S, pl); return pl;
   };
   M.goTo = function (id, at, done) {
@@ -96,7 +99,7 @@
 
   // ------------------------------------------------------------------ the village side: three doors and the windlass
   M.outside = function () {
-    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S); A.make3(S); A.make4(S); A.make5(S);
+    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S); A.make3(S); A.make4(S); A.make5(S); A.make6(S);
     d = person(S, 'dunstan'); S.home.dunstan = d; S.shut.add('12,2');
     S.wheels = [[13, 2], [14, 2], [15, 2]].map(function (c) { S.shut.add(k2(c[0], c[1])); return prop(S, c[0], c[1], 'adv-wheel', 'f0', 31 / 36); });
     S.things = S.wheels.map(function (w, i) { return { x: 13 + i, y: 2, tool: true, text: function () { return R.CHAPTERS.quay.live && S.S.ended && !S.S.got.wheel ? 'Turn the wheel' : ''; }, fn: function () { S.turnWheel(i); } }; });

@@ -6,7 +6,7 @@
   'use strict';
   var GW = (window.GW = window.GW || {}), A = (GW.AdvArt = {}), K = null;
   A.BELL = [0xf07a8c, 0xf2c04a, 0x62c6a0, 0x7f9cf0];
-  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078, key: 0xf0c24c, gutter: 0x86d4f8, cake: 0xf6b8cc, water: 0x7cc4e8, books: 0xd98a5a, hours: 0xf2d27a, choir: 0x8fd078, bells: 0xf0c24c, roses: 0xe8707a, guard: 0xa87ad0, mosaic: 0x6fb0e0, guests: 0xf0a860, rafts: 0xc8935a, crabs: 0xf0805a, door: 0x7fc8f0 };
+  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078, key: 0xf0c24c, gutter: 0x86d4f8, cake: 0xf6b8cc, water: 0x7cc4e8, books: 0xd98a5a, hours: 0xf2d27a, choir: 0x8fd078, bells: 0xf0c24c, roses: 0xe8707a, guard: 0xa87ad0, mosaic: 0x6fb0e0, guests: 0xf0a860, rafts: 0xc8935a, crabs: 0xf0805a, door: 0x7fc8f0, hops: 0x8ad0a8, acorns: 0xc88a4a, threads: 0xf4e07a, mow: 0x7cc05a, beds: 0xe8586a, tiles: 0xf0d070, baskets: 0xc89a5a, crow: 0x8a86b8, apples: 0xf0c040 };
 
   A.hero = function (h) {
     var R = GW.AdvRules, c = R.pick('color', h.color), hr = R.pick('hair', h.hair);
@@ -99,6 +99,15 @@
     if (kind === 'water') { b.rows(5, [[4, 15], [4, 15], [5, 14], [6, 13], [8, 11]], c); b.hline(5, 5, 14, hi); b.vline(9, 10, 13, c); b.hline(3, 7, 7, hi); b.hline(2, 11, 11, hi); }
     if (kind === 'books') { b.rect(4, 9, 12, 3, c); b.hline(9, 5, 15, hi); b.rect(5, 5, 10, 3, c); b.hline(5, 6, 14, hi); b.hline(3, 7, 12, c); }
     if (kind === 'hours') { b.rows(3, [[8, 11], [6, 13], [5, 14], [5, 14], [5, 14], [5, 14], [6, 13], [8, 11]], c); b.vline(9, 4, 7, 0x3a2c50); b.hline(7, 9, 12, 0x3a2c50); }
+    if (kind === 'hops') { b.rows(9, [[3, 7], [2, 8], [3, 7]], c); b.rows(4, [[11, 15], [10, 16], [11, 15]], c); b.pxs([[5, 7], [6, 5], [8, 3], [10, 2]], hi); }
+    if (kind === 'acorns') { b.rows(3, [[7, 12], [5, 14], [5, 14]], lit ? 0x7a5030 : c); b.rows(6, [[6, 13], [6, 13], [6, 13], [7, 12], [8, 11], [9, 10]], c); b.vline(9, 1, 2, c); b.vline(8, 7, 9, hi); }
+    if (kind === 'threads') { b.rect(3, 9, 3, 3, c); b.rect(14, 3, 3, 3, c); b.rect(14, 10, 3, 2, c); b.pxs([[6, 9], [7, 8], [8, 8], [9, 7], [10, 6], [11, 6], [12, 5], [13, 5]], hi); b.hline(11, 6, 13, hi); }
+    if (kind === 'mow') { [3, 6, 9, 12, 15].forEach(function (x, i) { b.vline(x, i % 2 ? 4 : 6, 12, c); b.px(x + 1, i % 2 ? 4 : 6, hi); }); b.hline(12, 2, 17, c); }
+    if (kind === 'beds') { b.rows(2, [[8, 11], [6, 13], [6, 13], [6, 13], [8, 11]], c); b.rect(9, 4, 2, 1, hi); b.vline(9, 7, 12, lit ? 0x5fae4a : c); b.pxs([[7, 10], [8, 10], [11, 9], [10, 9]], lit ? 0x5fae4a : c); }
+    if (kind === 'tiles') { b.rows(4, [[4, 7], [3, 8], [3, 8], [3, 8], [3, 8], [4, 7]], c); b.rows(4, [[13, 16], [12, 14], [12, 13], [12, 13], [12, 14], [13, 16]], lit ? 0x9ab8f0 : c); }
+    if (kind === 'baskets') { b.rows(7, [[4, 15], [4, 15], [5, 14], [5, 14], [6, 13]], c); b.pxs([[5, 5], [5, 4], [6, 3], [7, 2], [8, 2], [11, 2], [12, 2], [13, 3], [14, 4], [14, 5]], c); b.pxs([[6, 6], [9, 6], [12, 6]], lit ? 0xd9483f : c); b.hline(9, 5, 14, hi); }
+    if (kind === 'crow') { b.rows(4, [[6, 9], [5, 12], [5, 14], [6, 15], [8, 14]], c); b.pxs([[3, 5], [4, 5], [4, 6]], lit ? 0xf0b040 : c); b.px(7, 5, hi); b.vline(9, 9, 11, c); b.vline(12, 9, 11, c); }
+    if (kind === 'apples') { b.rows(4, [[6, 13], [5, 14], [4, 15], [4, 15], [5, 14], [5, 14], [6, 13], [7, 12]], c); b.vline(10, 1, 3, lit ? 0x7a5030 : c); b.vline(6, 6, 8, hi); }
     if (kind === 'choir') { b.rows(5, [[5, 7], [4, 15], [4, 15], [4, 15], [5, 14], [6, 13]], c); b.rect(12, 4, 3, 2, c); b.px(6, 5, 0x2b1c30); b.px(13, 5, 0x2b1c30); b.hline(9, 7, 12, hi); }
     if (kind === 'bells') { b.rows(3, [[9, 10], [7, 12], [6, 13], [6, 13], [6, 13], [5, 14], [4, 15]], c); b.vline(7, 5, 8, hi); b.rect(9, 11, 2, 1, hi); }
     if (kind === 'roses') { b.rows(3, [[8, 11], [6, 13], [6, 13], [7, 12], [8, 11]], c); b.pxs([[9, 5], [10, 4], [8, 4]], hi); b.vline(9, 8, 12, lit ? 0x5fae4a : c); b.pxs([[7, 10], [8, 10], [11, 9], [10, 10]], lit ? 0x5fae4a : c); }
