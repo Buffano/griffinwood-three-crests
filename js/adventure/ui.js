@@ -85,7 +85,7 @@
   // ------------------------------------------------------------------ crests, feathers, messages
   // view (later chapters): { icons: [{ kind, on, name }], goal }; without it the three crests are shown
   U.hud = function (s, story, view) {
-    if (view) { U.show('hud', true); $('h-crests').textContent = ''; view.icons.forEach(function (i) { var c = el('canvas'); A.crestCanvas(c, i.kind, i.on); c.title = i.name + (i.on ? ' (done)' : ''); c.setAttribute('role', 'img'); c.setAttribute('aria-label', c.title); $('h-crests').append(c); }); $('h-goal').textContent = view.goal; $('h-feathers').textContent = s.feathers.length + ' / ' + R.FEATHERS; return; }
+    if (view) { U.show('hud', true); $('h-crests').textContent = ''; view.icons.forEach(function (i) { var c = el('canvas'); A.crestCanvas(c, i.kind, i.on); c.title = i.name + (i.on ? ' (done)' : ''); c.setAttribute('role', 'img'); c.setAttribute('aria-label', c.title); $('h-crests').append(c); }); $('h-goal').textContent = view.goal; var moon = s.area !== 'village'; $('h-what').textContent = moon ? 'Pennies' : 'Feathers'; $('h-feathers').textContent = moon ? R.pennyCount(s) + ' / ' + R.pennyMax() : s.feathers.length + ' / ' + R.FEATHERS; return; }
     U.show('hud', true); var n = R.crestCount(s), box = $('h-crests'); box.textContent = '';
     R.CRESTS.forEach(function (k) { var c = el('canvas'); A.crestCanvas(c, k, s.crests[k]); c.id = 'crest-' + k; c.title = story.CRESTS[k].name + (s.crests[k] ? ' (awake)' : ' (asleep)'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', c.title); box.append(c); });
     $('h-goal').textContent = n === 3 ? 'Step up to the castle gate' : !s.met.knight && !n ? 'Find Ser Bram at the castle gate' : 'Wake the crests: ' + n + ' of 3';
@@ -104,12 +104,13 @@
     var box = $('m-tools'); box.textContent = ''; box.parentNode.hidden = !on.tool; R.CHOICES.tool.forEach(function (t) { var b = el('button', 'opt' + (t.id === on.tool ? ' on' : '')), c = el('canvas', 'tic'); b.type = 'button'; b.dataset.tool = t.id; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', t.id === on.tool); c.width = 26; c.height = 36; A.frame(c, A.hero({ color: 'plum', hat: 'knit', hair: 'curly', skin: 'b', tool: t.id }), { anim: 'idle', dir: 'down', f: 0 }); b.append(c, el('span', '', t.label)); b.onclick = function () { on.tool = t.id; on.swap(t.id); [].forEach.call(box.children, function (o) { var y = o === b; o.classList.toggle('on', y); o.setAttribute('aria-checked', y); }); $('m-how').textContent = t.how; }; box.append(b); });
     $('m-how').textContent = on.tool ? R.pick('tool', on.tool).how : '';
     $('m-new').onclick = function () { var b = $('m-new'); if (b.dataset.sure) { on.fresh(); return; } b.dataset.sure = '1'; b.textContent = 'Erase this journey? Press again'; setTimeout(function () { delete b.dataset.sure; b.textContent = 'Start over'; }, 4000); };
+    var nb = $('m-notes'); nb.parentNode.hidden = !on.notes; nb.textContent = ''; if (on.notes) { on.notes.forEach(function (n) { var li = el('li', '', n.text); li.prepend(el('b', '', n.name + ': ')); nb.append(li); }); if (!on.notes.length) nb.append(el('li', '', on.done >= Object.keys(R.FAVORS).length ? 'Every favor is done. People are saying nice things about you.' : 'Nothing to do just now. Look for people with a blue mark.')); }
     $('m-back').focus();
   };
   U.ending = function (s, on, card) {
     A.frame($('e-hero'), A.hero(s.hero), { anim: 'wave', dir: 'down', f: 1 }); var m = Math.max(1, Math.round(s.seconds / 60));
     $('e-line').textContent = s.hero.name + ' woke three crests with one ' + R.pick('tool', s.hero.tool).label.toLowerCase() + ', and Griffinwood came in to supper.';
-    $('e-stats').textContent = m + (m === 1 ? ' minute' : ' minutes') + ', ' + s.feathers.length + ' of ' + R.FEATHERS + ' golden feathers';
+    $('e-stats').textContent = m + (m === 1 ? ' minute' : ' minutes') + ', ' + s.feathers.length + ' of ' + R.FEATHERS + ' golden feathers' + (s.ended ? ', ' + R.pennyCount(s) + ' of ' + R.pennyMax() + ' moon pennies' : '');
     $('e-title').textContent = card ? card.title : 'Welcome home'; if (card) $('e-line').textContent = card.line; $('e-next').textContent = card ? '' : R.CHAPTERS.academy.live ? 'The gate is open, and so are three more chapters.' : 'The gate is open. Chapter two is through the castle doors.';
     U.show('ending', true); $('e-stay').onclick = function () { U.show('ending', false); on.stay(); }; $('e-new').onclick = function () { U.show('ending', false); on.fresh(); }; $('e-stay').focus();
   };

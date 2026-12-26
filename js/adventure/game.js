@@ -50,11 +50,11 @@
       S.bounds = w.bounds; S.people = {}; S.puzzles(); S.folk(); S.gate(); S.night();
       S.tall = S.children.list.filter(function (o) { return o.type === 'Image' && o.texture && !/castle|adv-|glow|light|shadow|shaft/.test(o.texture.key) && o.displayHeight > 80 && o.displayWidth < 420 && o.depth > 0 && o.depth < 800; });
       S.tall.forEach(function (o) { o.advA = o.alpha; });
-      S.outside(); S.fresh = function () { store(null); location.reload(); };
+      S.makeFinds(); S.outside(); S.fresh = function () { store(null); location.reload(); };
       var cam = S.cameras.main; cam.setRoundPixels(true); S.fit(); S.scale.on('resize', S.fit, S); cam.centerOn(w.center.x, w.center.y);
       S.input.on('wheel', function (p, o, dx, dy) { if (U.busy()) return; var z = [1, 1.5, 2], i = z.indexOf(S.zoom); S.zoom = z[Math.max(0, Math.min(2, (i < 0 ? 1 : i) + (dy > 0 ? -1 : 1)))]; S.zoomed = true; cam.zoomTo(S.zoom, 200); S.frame(); });
       GW.World.setDaylight(S, S.t);
-      U.listen({ act: function () { S.act(); }, menu: function () { U.menu({ look: function () { S.restyle(); }, fresh: S.fresh, tool: S.S && S.S.hero.tool, swap: function (t) { S.S.hero.tool = t; if (S.flame) S.snuff(true); S.dress(); S.refresh(); store(S.S); } }); } });
+      U.listen({ act: function () { S.act(); }, menu: function () { U.menu({ look: function () { S.restyle(); }, fresh: S.fresh, tool: S.S && S.S.hero.tool, notes: S.S && S.S.ended ? R.notes(S.S) : null, done: S.S ? R.favorsDone(S.S) : 0, swap: function (t) { S.S.hero.tool = t; if (S.flame) S.snuff(true); S.dress(); S.refresh(); store(S.S); } }); } });
       safe(function () { GW.Audio.install({ getTime: function () { return S.t; }, container: document.getElementById('sound') }); });
       S.titlePan = true; var s = saved();
       U.title(s, { go: function () { S.begin(s, false); }, fresh: function () { S.newHero(); } });
@@ -130,7 +130,7 @@
     },
     // make the picture agree with the state
     refresh: function (now) {
-      var S = this, s = S.S, i; S.refreshPlace(); U.hud(s, ST, S.view()); if (S.place) return;
+      var S = this, s = S.S, i; S.refreshPlace(); S.showFinds(); U.hud(s, ST, S.view()); if (S.place) return;
       S.lamps.forEach(function (l, n) { var on = !!s.lamps[n]; l.setFrame(on ? 'f1' : 'f0'); S.tweens.add({ targets: l.glow, alpha: on ? 0.75 : 0, duration: 250 }); });
       S.links.clear(); S.lamps.forEach(function (l, n) {
         var a = iso.apply(null, l.cell), m = S.lamps[(n + 1) % 5], b = iso.apply(null, m.cell), both = s.lamps[n] && s.lamps[(n + 1) % 5], N = 16;
@@ -153,7 +153,7 @@
       U.prompt(''); S.look('idle'); U.say(lines.map(function (l) { return [l[0], l[1].replace(/\{(\w+)\}/g, function (m, k) { return v[k] || m; })]; }), S.who, done, choices);
     },
     talk: function (id) {
-      var S = this, s = S.S, T = ST[id], c, first = !s.met[id]; S.faceTo(S.people[id]); sfx('click'); if (ST.CAST[id]) return S.talkCast(id); c = ST.PEOPLE[id].crest;
+      var S = this, s = S.S, T = ST[id], c, first = !s.met[id]; S.faceTo(S.people[id]); sfx('click'); if (S.favor(id)) return; if (ST.CAST[id]) return S.talkCast(id); c = ST.PEOPLE[id].crest;
       function met() { s.met[id] = true; S.refresh(); store(s); }
       if (s.ended && T.ended) return S.say(T.ended, met);
       if (c ? s.crests[c] : R.crestCount(s) === 3 && T.done) return S.say(T.done, met);
@@ -297,7 +297,7 @@
           if (!n.path.length) { n.wait -= dt; if (n.wait <= 0) { n.leg = (n.leg + 1) % n.d.walk.length; n.path = S.route([Math.round(n.gx), Math.round(n.gy)], n.d.walk[n.leg]); n.wait = 3; } }
           else { t = n.path[0]; l = Math.hypot(t[0] - n.gx, t[1] - n.gy); v = 1.7 * dt; if (l <= v) { n.gx = t[0]; n.gy = t[1]; n.path.shift(); } else { n.gx += (t[0] - n.gx) / l * v; n.gy += (t[1] - n.gy) / l * v; n.face = t[0] > n.gx + 0.01 || t[1] < n.gy - 0.01 ? 'right' : 'left'; } n.moving = n.path.length > 0; }
         }
-        S.pose(n); n.mark.setVisible(!!n.want && !U.talking()).setPosition(n.sp.x, n.sp.y - 90 + Math.sin(S.now / 260) * 4);
+        S.pose(n); n.mark.setVisible(!!(n.want || n.ask) && !U.talking()).setTint(n.want ? 0xffffff : 0x9fd0ff).setPosition(n.sp.x, n.sp.y - 90 + Math.sin(S.now / 260) * 4);
       });
     },
     route: function (a, b) {                                                            // breadth-first over open ground
@@ -315,7 +315,7 @@
       if (!S.place) S.feathers.forEach(function (f) { if (!f.visible) return; f.setFrame('f' + (Math.floor(now / 170 + f.n) % 4)); f.y = iso(f.cell[0], f.cell[1]).y - 16 + Math.sin(now / 400 + f.n) * 5; if (!S.lock && Math.hypot(f.cell[0] - S.px, f.cell[1] - S.py) < 0.8) S.collect(f); });
       if (S.chick) { var c = S.chick, t = S.crumbs[0], l = t ? Math.hypot(t[0] - c.gx, t[1] - c.gy) : 0, v = Math.min(l, 6.6 * dt); if (l > 0.15) { if (Math.abs((t[0] - c.gx) - (t[1] - c.gy)) > 0.03) c.setFlipX((t[0] - c.gx) - (t[1] - c.gy) < 0); c.gx += (t[0] - c.gx) / l * v; c.gy += (t[1] - c.gy) / l * v; } p = iso(c.gx, c.gy); c.setPosition(p.x, p.y + 4 - (l > 0.15 ? Math.abs(Math.sin(now / 90)) * 5 : 0)).setDepth(depth(c.gx, c.gy) + 4); }
       if (S.hintRing.visible) { S.hintRing.setScale(1 + Math.sin(now / 200) * 0.12); if (now > S.hintAt) S.hintRing.setVisible(false); }
-      S.guide(); S.tickPlace(now, dt); S.reveal();
+      S.guide(); S.tickPlace(now, dt); S.tickFinds(now); S.reveal();
       if (now - S.time0 > 4000) { S.time0 = now; if (!S.lock) { S.S.pos = [+S.px.toFixed(2), +S.py.toFixed(2)]; store(S.S); } }
     },
     collect: function (f) {
@@ -346,7 +346,7 @@
     }
   });
 
-  Object.keys(GW.AdvChapters).forEach(function (k) { Adventure.prototype[k] = GW.AdvChapters[k]; });
+  [GW.AdvChapters, GW.AdvFavors].forEach(function (m) { Object.keys(m).forEach(function (k) { Adventure.prototype[k] = m[k]; }); });
   new Phaser.Game({ type: Phaser.AUTO, parent: 'game', backgroundColor: '#1d1630', pixelArt: true, scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: [Adventure], input: { mouse: { preventDefaultWheel: true } } });
   }
 })();
