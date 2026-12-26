@@ -10,6 +10,7 @@ Phaser 3.80.1 (loaded from cdnjs), plain `<script>` files, no build step.
 - `js/adventure/rules2.js`, `story2.js`, `art2.js`: the same three parts for the later chapters
 - `js/adventure/rules3.js`, `story3.js`, `art3.js`, `chapter5.js`: the west road and the Grand Canal; `rules4.js`, `story4.js`, `art4.js`, `chapter6.js`: the Old Quarter; `rules6.js`, `story6.js`, `art6.js`, `chapter7.js` on: Cathedral Heights, the Crown, the Sunken Ward
 - `js/adventure/rules7.js`, `story7.js`, `art7.js`: chapters thirteen to sixteen; `chapter13.js`: the Great Staircase, music, beasts and the four houses; `chapter14.js`: the Academy grounds; `chapter15.js`: the barracks and the dungeon; `chapter16.js`: the vault, the clockwork vault, the Gearworks and the stopped clocks
+- `js/adventure/rules8.js`, `story8.js`, `art8.js`, `chapter17.js`: the road north to Mossback Rise (`js/mossback.js`, `js/interior-north.js`, copied from Griffinwood Village)
 - `js/westroad*.js`, `roadtrip.js`, `canal.js`, `oldquarter.js`, `heights.js`, `crown.js`, `sunken.js`, `velmarrow-art.js`: the road and city maps, copied from Griffinwood Village (the last four districts are waiting for their chapters)
 - `js/adventure/favors.js`: side quests, moon pennies and the favor list
 - `js/adventure/places.js`, `chapters.js`: loads a room when you first walk in; doors, people and the later puzzles

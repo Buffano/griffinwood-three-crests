@@ -6,7 +6,7 @@
   'use strict';
   var GW = (window.GW = window.GW || {}), A = (GW.AdvArt = {}), K = null;
   A.BELL = [0xf07a8c, 0xf2c04a, 0x62c6a0, 0x7f9cf0];
-  A.CREST = { flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078, key: 0xf0c24c, gutter: 0x86d4f8, cake: 0xf6b8cc, water: 0x7cc4e8, books: 0xd98a5a, hours: 0xf2d27a, choir: 0x8fd078, bells: 0xf0c24c, roses: 0xe8707a, guard: 0xa87ad0, mosaic: 0x6fb0e0, guests: 0xf0a860, rafts: 0xc8935a, crabs: 0xf0805a, door: 0x7fc8f0, hops: 0x8ad0a8, acorns: 0xc88a4a, threads: 0xf4e07a, mow: 0x7cc05a, beds: 0xe8586a, tiles: 0xf0d070, baskets: 0xc89a5a, crow: 0x8a86b8, apples: 0xf0c040, trunks: 0xb8743a, band: 0xf0c24c, buckets: 0x8ab0c8, pots: 0xd0704a, duel: 0xa88af0, frogs: 0x6ac05a, line: 0xd8574a, helmets: 0xb8c0d0, torches: 0xffa040, mimics: 0xc88a3a, flags: 0xe04a5a, cogs: 0xd8b04a };
+  A.CREST = { logpile: 0xc08a58, hatgoats: 0xf0d878, rowboat: 0x7fc8e8, flame: 0xff9a4a, stone: 0x8fd078, song: 0x9ab0ff, candle: 0xffc05a, supper: 0xf08a6a, star: 0xb8c8ff, wheel: 0xe0a860, goose: 0xf4f0e4, garland: 0xf07a9a, echo: 0xb08af0, rune: 0x7fd8e0, book: 0x8fd078, key: 0xf0c24c, gutter: 0x86d4f8, cake: 0xf6b8cc, water: 0x7cc4e8, books: 0xd98a5a, hours: 0xf2d27a, choir: 0x8fd078, bells: 0xf0c24c, roses: 0xe8707a, guard: 0xa87ad0, mosaic: 0x6fb0e0, guests: 0xf0a860, rafts: 0xc8935a, crabs: 0xf0805a, door: 0x7fc8f0, hops: 0x8ad0a8, acorns: 0xc88a4a, threads: 0xf4e07a, mow: 0x7cc05a, beds: 0xe8586a, tiles: 0xf0d070, baskets: 0xc89a5a, crow: 0x8a86b8, apples: 0xf0c040, trunks: 0xb8743a, band: 0xf0c24c, buckets: 0x8ab0c8, pots: 0xd0704a, duel: 0xa88af0, frogs: 0x6ac05a, line: 0xd8574a, helmets: 0xb8c0d0, torches: 0xffa040, mimics: 0xc88a3a, flags: 0xe04a5a, cogs: 0xd8b04a };
 
   A.hero = function (h) {
     var R = GW.AdvRules, c = R.pick('color', h.color), hr = R.pick('hair', h.hair);
@@ -119,6 +119,9 @@
     if (kind === 'torches') { b.rows(1, [[9, 10], [8, 10], [8, 12], [7, 12], [7, 12], [8, 11]], c); b.pxs([[9, 5], [10, 5], [9, 4]], hi); b.rect(8, 7, 4, 6, 0x9a6a42); }
     if (kind === 'mimics') { b.rows(3, [[5, 14], [3, 16], [3, 16]], c); b.rect(3, 9, 14, 4, c); b.pxs([[4, 6], [7, 6], [10, 6], [13, 6], [16, 6], [5, 8], [8, 8], [11, 8], [14, 8]], hi); b.rect(8, 9, 3, 3, lit ? 0xe05a7a : c); }
     if (kind === 'flags') { b.vline(6, 2, 12, hi); b.rows(2, [[7, 14], [7, 12], [7, 10], [7, 12], [7, 14]], c); b.hline(12, 3, 10, c); }
+    if (kind === 'logpile') { [[6, 9], [10, 9], [8, 5]].forEach(function (q) { b.rows(q[1], [[q[0], q[0] + 2], [q[0] - 1, q[0] + 3], [q[0] - 1, q[0] + 3], [q[0], q[0] + 2]], c); b.px(q[0] + 1, q[1] + 1, hi); }); }
+    if (kind === 'hatgoats') { b.rows(5, [[7, 12], [7, 12], [6, 13], [3, 16], [4, 15]], c); b.hline(7, 7, 12, hi); }
+    if (kind === 'rowboat') { b.rows(8, [[3, 16], [4, 15], [5, 14], [6, 13]], c); b.hline(8, 4, 15, hi); b.vline(9, 3, 7, c); b.rect(10, 3, 3, 2, hi); }
     if (kind === 'cogs') { b.rows(3, [[8, 11], [5, 14], [5, 14], [4, 15], [4, 15], [5, 14], [5, 14], [8, 11]], c); b.rect(8, 6, 4, 2, 0x2a2438); b.pxs([[9, 2], [10, 2], [9, 11], [10, 11], [3, 6], [3, 7], [16, 6], [16, 7], [5, 3], [14, 3], [5, 10], [14, 10]], c); b.pxs([[7, 4], [8, 4]], hi); }
     if (kind === 'choir') { b.rows(5, [[5, 7], [4, 15], [4, 15], [4, 15], [5, 14], [6, 13]], c); b.rect(12, 4, 3, 2, c); b.px(6, 5, 0x2b1c30); b.px(13, 5, 0x2b1c30); b.hline(9, 7, 12, hi); }
     if (kind === 'bells') { b.rows(3, [[9, 10], [7, 12], [6, 13], [6, 13], [6, 13], [5, 14], [4, 15]], c); b.vline(7, 5, 8, hi); b.rect(9, 11, 2, 1, hi); }
