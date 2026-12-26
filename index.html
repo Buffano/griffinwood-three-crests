@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Griffinwood: The Three Crests</title>
+<meta name="claude:search" content="A cozy pixel-art adventure game played in the browser. Create a small hero, step off a boat at a castle village, walk around in an isometric view, talk to villagers and solve three puzzles (a ring of lamps, garden stones, singing bellflowers) to open the castle gate. No combat. Similar in feel to classic Zelda villages and Final Fantasy Tactics art.">
+<style>
+  :root{color-scheme:dark;--ink:#f7f1e3;--plum:#2a1d49;--deep:#1d1630;--edge:#4a3a6e;--gold:#e8b84a;--soft:#cdbfe6}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #game,#pad,#signs{position:fixed;inset:0}
+  #pad{touch-action:none;display:none}.touch #pad{display:block}
+  h1,h2,h3,p{margin:0}
+  canvas.px,#c-hero,.mini,#h-crests canvas,#k-face,#e-hero{image-rendering:pixelated}
+  .btn{min-height:46px;padding:8px 22px;border:0;border-radius:8px;background:var(--gold);color:#2b2140;font:bold 17px Georgia,serif;cursor:pointer;touch-action:manipulation}
+  .btn.plain{background:var(--edge);color:var(--ink)}
+  .btn:hover{filter:brightness(1.1)}
+  button:focus-visible,input:focus-visible{outline:3px solid #fff3c8;outline-offset:2px}
+  .card{background:rgba(30,20,55,.9);border:2px solid var(--edge);border-radius:10px}
+  .full{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+
+  #load{position:fixed;inset:0;z-index:50;display:grid;place-content:center;text-align:center;background:var(--deep);color:var(--gold);font-size:22px;transition:opacity .5s}
+  #load.gone{opacity:0;pointer-events:none}
+  #title{flex-direction:column;justify-content:space-between;text-align:center;padding:9vh 16px 8vh;background:linear-gradient(rgba(29,22,48,.82),rgba(29,22,48,0) 42%,rgba(29,22,48,0) 62%,rgba(29,22,48,.8))}
+  #title h1{font-size:clamp(40px,9vw,84px);line-height:1;color:var(--ink);text-shadow:0 4px 0 #2b2140,0 0 30px rgba(29,22,48,.8)}
+  #title h1 span{display:block;margin-top:10px;font-size:.42em;font-style:italic;font-weight:normal;color:var(--gold)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+
+  #creator{background:rgba(29,22,48,.72)}
+  #c-form{margin:auto;width:min(940px,100%);display:grid;grid-template-columns:270px minmax(0,1fr);overflow:hidden}
+  #c-left{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 20px;background:linear-gradient(#7fb0d8,#cfe0c8 62%,#6faa54 62%,#4f8a44);color:#2b2140}
+  #c-hero{width:182px;height:252px;cursor:pointer}
+  #c-left h2{font-size:26px;line-height:1.1}
+  #c-name{width:100%;height:46px;padding:0 12px;border:2px solid #2b2140;border-radius:8px;background:#fffaf0;color:#2b2140;font:18px Georgia,serif;text-align:center;-webkit-user-select:text;user-select:text}
+  #c-left .btn{padding:8px 16px;font-size:15px;min-height:44px;background:#2b2140;color:var(--ink)}
+  #c-right{padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+  .crow{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px}
+  .crow h3{font-size:16px;color:var(--gold)}
+  .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .opt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:60px;padding:6px 2px;border:2px solid var(--edge);border-radius:8px;background:#3a2c60;color:var(--ink);font:14px/1.15 Georgia,serif;cursor:pointer;touch-action:manipulation}
+  .opt.on{border-color:var(--gold);background:#56408c}
+  .sw{width:44px;height:26px;border-radius:5px;border:2px solid rgba(0,0,0,.35)}
+  .mini{width:52px;height:44px}.tool .mini{width:52px;height:72px}
+  #c-how{color:var(--soft);font-size:15px;min-height:1.5em}
+  #c-right .btn{align-self:flex-end}
+
+  #hud{position:fixed;z-index:5;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+  #hud .card{padding:8px 12px}
+  #h-crests{display:flex;gap:6px}#h-crests canvas{width:44px;height:36px}
+  #h-goal{font-size:15px;line-height:1.3;margin-top:4px;max-width:230px}
+  #h-right{display:flex;gap:8px;align-items:center;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+  #h-f{font-size:16px;color:var(--gold);padding:9px 12px!important;line-height:1.4}
+  #b-menu{min-height:44px;padding:6px 14px;font-size:15px}
+  #gw-audio-btn{min-height:44px;margin:0!important;padding:6px 12px!important}
+  #signs{pointer-events:none;z-index:4}
+  #signs div{position:absolute;left:0;top:0;padding:3px 10px;border-radius:14px;background:var(--gold);color:#2b2140;font-size:14px;font-weight:bold;white-space:nowrap}
+  #prompt{position:fixed;z-index:6;left:50%;bottom:34px;transform:translateX(-50%);padding:8px 16px;font-size:17px;white-space:nowrap}
+  #prompt kbd{display:inline-block;min-width:26px;margin-right:8px;padding:1px 7px;border-radius:5px;background:var(--gold);color:#2b2140;font:bold 15px Georgia,serif;text-align:center}
+  .touch #prompt{bottom:26px;left:16px;transform:none;pointer-events:none;font-size:16px}.touch #prompt kbd{display:none}
+  #b-act{display:none;position:fixed;z-index:7;right:20px;bottom:24px;width:84px;height:84px;border-radius:50%;border:3px solid #fff3c8;background:rgba(232,184,74,.55);color:#2b2140;font:bold 17px Georgia,serif;touch-action:none}
+  #b-act.hot{background:var(--gold)}.touch #b-act{display:block}
+  .talking #b-act,.talking #prompt,.talking #signs{display:none}
+  #stick{position:fixed;left:0;top:0;width:112px;height:112px;border-radius:50%;border:3px solid rgba(255,243,200,.6);background:rgba(29,22,48,.35);opacity:0;pointer-events:none}
+  #stick.on{opacity:1}#nub{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:rgba(255,243,200,.85);transform:translate(-50%,-50%)}
+
+  #talk{position:fixed;z-index:12;left:50%;bottom:20px;transform:translateX(-50%);width:min(720px,calc(100vw - 20px));padding:14px 18px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 16px;cursor:pointer;border-color:var(--gold)}
+  #k-pic{grid-row:1/4;width:104px;height:104px;overflow:hidden;border-radius:8px;border:2px solid var(--edge);background:#56408c}
+  #k-face{display:block;width:104px;height:144px;margin-top:0}
+  #k-name{color:var(--gold);font-size:19px;font-weight:bold}#k-role{color:var(--soft);font-size:14px;margin-left:8px}
+  #k-text{font-size:18px;line-height:1.45;min-height:3em}.ghost{opacity:0}
+  #k-foot{min-height:26px;text-align:right}#k-more{color:var(--gold);font-size:15px}
+  #k-choices{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}#k-choices .btn{font-size:16px;padding:6px 16px;min-height:44px}
+  #toast{position:fixed;z-index:8;left:50%;top:144px;width:max-content;max-width:min(460px,calc(100vw - 24px));padding:9px 18px;text-align:center;opacity:0;transform:translate(-50%,-8px);transition:.25s;pointer-events:none}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #banner{position:fixed;z-index:9;left:0;right:0;top:20%;padding:22px 16px;text-align:center;background:linear-gradient(90deg,rgba(29,22,48,0),rgba(29,22,48,.88) 25%,rgba(29,22,48,.88) 75%,rgba(29,22,48,0));opacity:0;transition:opacity .5s;pointer-events:none}
+  #banner.on{opacity:1}#bn-s{color:var(--gold);font-size:20px;font-style:italic}#bn-b{font-size:clamp(32px,7vw,54px);line-height:1.1;font-weight:bold}
+  #menu,#ending{background:rgba(29,22,48,.6)}
+  .panel{width:min(400px,100%);margin:auto;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center}
+  .panel h2{font-size:28px;line-height:1.1;color:var(--gold)}#e-hero{width:130px;height:180px;margin:-6px auto}
+  @media (max-width:700px){
+    #creator{align-items:flex-start;padding:8px}
+    #c-form{grid-template-columns:minmax(0,1fr)}
+    #c-left{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 14px;padding:12px 14px;justify-items:start}#c-hero{width:104px;height:144px;grid-row:1/4}#c-left h2{font-size:22px;align-self:end}
+    #c-right{padding:12px}.crow{grid-template-columns:minmax(0,1fr);gap:3px}.opts{gap:6px}.opt{min-height:54px;font-size:13px}.tool .mini{width:39px;height:54px}#c-right .btn{align-self:stretch}
+    #h-crests canvas{width:33px;height:27px}#h-goal{font-size:14px;max-width:150px}#hud .card{padding:6px 9px}#gw-audio-btn .lbl{display:none}
+    #talk{grid-template-columns:66px minmax(0,1fr);padding:12px;bottom:10px;gap:4px 12px}#k-pic{width:66px;height:72px}#k-face{width:66px;height:91px}#k-text{font-size:17px}#k-foot{grid-column:1/3}
+    .touch #prompt{max-width:calc(100vw - 140px);white-space:normal}
+  }
+  @media (max-height:560px){#title{padding:5vh 16px}#banner{top:6%}#toast{top:70px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="load">Rowing across the moat&hellip;</div>
+<div id="pad"><div id="stick"><div id="nub"></div></div></div>
+<div id="signs" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div class="card"><div id="h-crests"></div><div id="h-goal" role="status"></div></div>
+  <div id="h-right"><div class="card" id="h-f">Feathers <b id="h-feathers">0</b></div><button class="btn plain" id="b-menu" type="button">Menu</button></div>
+</div>
+<div id="prompt" class="card" hidden><kbd>E</kbd><span id="p-text"></span></div>
+<button id="b-act" type="button" aria-label="Talk or use your tool">Use</button>
+<div id="toast" class="card" role="status"></div>
+<div id="banner" aria-live="polite"><div id="bn-s"></div><div id="bn-b"></div></div>
+<div id="talk" class="card" hidden role="dialog" aria-label="Conversation">
+  <div id="k-pic"><canvas id="k-face" width="26" height="36"></canvas></div>
+  <div><span id="k-name"></span><span id="k-role"></span></div>
+  <p id="k-text" aria-live="polite"></p>
+  <div id="k-foot"><span id="k-more">Continue &#9662;</span><div id="k-choices"></div></div>
+</div>
+<div id="title" class="full" hidden>
+  <h1>Griffinwood<span>The Three Crests</span></h1>
+  <div class="row"><button id="t-go" class="btn" type="button">Continue</button><button id="t-new" class="btn" type="button">New adventure</button><span id="sound"></span></div>
+</div>
+<div id="creator" class="full" hidden>
+  <form id="c-form" class="card" autocomplete="off">
+    <div id="c-left"><h2>Who is on the boat?</h2><canvas id="c-hero" width="26" height="36" aria-label="Your hero"></canvas>
+      <input id="c-name" maxlength="14" placeholder="Name (Wren)" aria-label="Name">
+      <div class="row"><button class="btn" id="c-turn" type="button">Turn</button><button class="btn" id="c-rand" type="button">Surprise me</button></div></div>
+    <div id="c-right"><div id="c-rows" style="display:contents"></div><p id="c-how"></p><button class="btn" type="submit">Step ashore</button></div>
+  </form>
+</div>
+<div id="menu" class="full" hidden><div class="card panel"><h2>Taking a rest</h2><p>Your journey is saved in this browser.</p>
+  <button class="btn" id="m-back" type="button">Back to the village</button><div class="row" id="m-sound"></div><button class="btn plain" id="m-look" type="button">Change look or tool</button><button class="btn plain" id="m-new" type="button">Start over</button></div></div>
+<div id="ending" class="full" hidden><div class="card panel"><canvas id="e-hero" width="26" height="36"></canvas><h2>Welcome home</h2><p id="e-line"></p><p id="e-stats"></p><p>Chapter two begins beyond the gate.</p>
+  <button class="btn" id="e-stay" type="button">Keep exploring</button><button class="btn plain" id="e-new" type="button">Play again with a new hero</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script>window.GW = window.GW || {};</script>
+<script src="js/world-art.js"></script>
+<script src="js/world.js"></script>
+<script src="js/buildings.js"></script>
+<script src="js/harbor.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/adventure/rules.js"></script>
+<script src="js/adventure/story.js"></script>
+<script src="js/adventure/art.js"></script>
+<script src="js/adventure/ui.js"></script>
+<script src="js/adventure/game.js"></script>
+</body>
+</html>
