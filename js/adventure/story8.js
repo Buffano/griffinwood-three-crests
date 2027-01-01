@@ -16,7 +16,7 @@
               ['hazel', 'But I can\'t light the big stove until Orvald\'s happy with his log pile. A goat has run off with my straw hat. And nobody can work out how to get across in the boat.'], ['hazel', 'If you can sort those three out, there\'s a stack with your name on it. I do mean that. I write on them, in syrup.']],
       again: [['hazel', 'Orvald\'s logs are down the hill. Tumble\'s over the bridge, by the goats\' stones. Ferris is on the jetty. And eat something!']],
       finale: [['hazel', 'The stove\'s lit, my hat\'s back, and everybody\'s across! Oh, I could squeeze you. I\'m going to squeeze you.'], ['tumble', 'It\'s looking! It\'s looking at the cake!'], ['orvald', 'Hm.'], ['hazel', 'He says it\'s the best birthday that it\'s had in four hundred years. He was a bit emotional.'],
-               ['ferris', 'It\'s smiling. I\'ve been fishing here for thirty years, and I never knew that a boulder could smile.'], ['hazel', 'See that glow, up on the far peak? It wasn\'t there last year. The road goes on that way, to Bellmeadow, but the goats have shut the gate.'], ['hazel', 'They\'ll open it again when they feel like it. Until then, {name}, there\'s a bed by the hearth. And pancakes.']],
+               ['ferris', 'It\'s smiling. I\'ve been fishing here for thirty years, and I never knew that a boulder could smile.'], ['hazel', 'See that glow, up on the far peak? It wasn\'t there last year. The road goes on that way, to Bellmeadow, and the goats have opened the gate. I expect they liked the cake.'], ['hazel', 'But there\'s no hurry, {name}. There\'s a bed by the hearth. And pancakes.']],
       done: [['hazel', 'You\'re back! You\'re thinner! Sit down.']]
     },
     orvald: {

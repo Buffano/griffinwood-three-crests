@@ -1,5 +1,5 @@
 /* node tests/wood.js : the puzzles of the Old Wood, the garden and Applecross Hill can all be solved, and in the way that was meant. Ends with FAILED []. */
-var R = require('../js/adventure/rules8.js'), bad = [], s, i, q; function ok(c, m) { if (!c) bad.push(m); }
+var R = require('../js/adventure/rules9.js'), bad = [], s, i, q; function ok(c, m) { if (!c) bad.push(m); }
 q = R.Hops.solve(R.Hops.START); s = R.Hops.START; (q || []).forEach(function (d) { s = R.Hops.to(s, d); }); ok(q && s === R.Hops.END, 'hops');
 s = R.Acorns.START; q = R.Acorns.solve(s); (q || []).forEach(function (m) { s = R.Acorns.hop(s, m[0], m[1]).s; }); ok(q && R.Acorns.solved(s) && q.length === R.Acorns.START.length - 1, 'acorns');
 q = R.Threads.all(3); ok(q.length === 1 && R.Threads.solved(q[0]), 'threads ' + q.length);
