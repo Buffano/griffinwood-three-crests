@@ -19,7 +19,7 @@
     charms:  { chap: 'academy', room: 'class-charms', js: ['interior', 'interior-classrooms'], t: 0.42, name: 'Charms', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [3, 5], label: 'Hall' }] },
     runes:   { chap: 'academy', room: 'class-runes', js: ['interior', 'interior-classrooms2'], t: 0.42, name: 'Runes and Riddles', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [10, 6], label: 'Hall' }] }
   };
-  var NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one'], X = { hint: {}, reset: {}, finale: {}, arrives: {}, icon: { castle: 'supper', quay: 'goose', academy: 'book', canal: 'gutter' }, lead: { canal: 'The West Gate is open. Velmarrow is that way.' }, doors: { canal: [1, 19, 'West Gate'] } };      // X: what later chapter files plug in
+  var NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one'], X = { hint: {}, reset: {}, finale: {}, before: {}, arrives: {}, icon: { castle: 'supper', quay: 'goose', academy: 'book', canal: 'gutter' }, lead: { canal: 'The West Gate is open. Velmarrow is that way.' }, doors: { canal: [1, 19, 'West Gate'] } };      // X: what later chapter files plug in
   var ACTS = [['castle', 'quay', 'academy'], ['canal', 'oldq', 'heights', 'crown', 'sunken'], ['forest', 'garden', 'orchard'], ['stairs', 'grounds', 'watch', 'vault']];
   var FIRST = { castle: 'royal', quay: 'quay', academy: 'hall', canal: 'canal' };
   M.PLACES = PLACES; M.EXTRA = X; X.first = FIRST; X.ACTS = ACTS;
@@ -161,7 +161,7 @@
     S.time.delayedCall(700, function () { U.banner('Well done', ST.ITEMS[it].name, 2100, function () { im.destroy(); gl.destroy(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); S.lock--; S.say(ST[ST.ITEMS[it].who].won, function () { s.met[ST.ITEMS[it].who] = true; S.refresh(); K.store(s); if (after) after(); else if (R.chapterCount(s, R.chapterOf(it)) === 3) U.toast(S.view().goal + '.', 5000); }); }); });
   };
   M.finish = function (c, T) {
-    var S = this, s = S.S, cam = S.cameras.main; if (X.finale[c]) X.finale[c](S, S.place); S.say(T.finale, function () {
+    var S = this, s = S.S, cam = S.cameras.main; if (X.before[c] && !S.sawEnd) { S.sawEnd = true; return X.before[c](S, S.place, function () { S.finish(c, T); }); } S.sawEnd = false; if (X.finale[c]) X.finale[c](S, S.place); S.say(T.finale, function () {
       S.lock++; s.done[c] = true; K.store(s); sfx('fanfare'); S.refresh(); if (S.place.feast) S.tweens.add({ targets: S.place.feast, alpha: 1, duration: 900 });
       for (var i = 0; i < (S.place.north ? 9 : 5); i++) S.time.delayedCall(300 + i * 380, function () { S.firework(); });
       U.banner('Chapter ' + NUM[R.CHAPTERS[c].n] + ' complete', R.CHAPTERS[c].name, 3200, function () { S.lock--; var all = ACTS[0].indexOf(c) >= 0 && s.done.castle && s.done.quay && s.done.academy, card = ST.CARD[c]; function show(k, next) { U.ending(s, { stay: next || function () {}, fresh: S.fresh }, { title: k.title, line: k.line.replace('{name}', s.hero.name) }); } show(card, all ? function () { show(ST.CARD.all); } : null); void cam; });

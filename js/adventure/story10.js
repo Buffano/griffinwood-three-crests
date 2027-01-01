@@ -11,18 +11,18 @@
     gussie: { area: 'cliff', name: 'Gussie Pell', role: 'Winch-keeper', at: [12, 2], face: 'down', item: 'lift' },
     rocky: { area: 'cliff', beast: 'adv-rocky', rate: 1, name: 'A Very Sorry Rock', role: 'It slipped', at: [8, 13], face: 'left', item: 'sorryrocks' },
     runa: { area: 'cliff', beast: 'adv-dw-runa', rate: 1, name: 'Runa', role: 'Apprentice rune-cutter', at: [10, 9], face: 'right', item: 'toll' },
-    dorrit: { area: 'gatehall', beast: 'adv-dw-dorrit', rate: 1, name: 'Dorrit Ironmantle', role: 'Gatekeeper, left side', at: [4, 15], face: 'left', chief: 'hold' },
+    dorrit: { area: 'gatehall', beast: 'adv-dw-dorrit', rate: 1, name: 'Dorrit Ironmantle', role: 'Gatekeeper, left side', at: [6, 14], face: 'left', chief: 'hold' },
     bodil: { area: 'gatehall', beast: 'adv-dw-bodil', rate: 1, name: 'Bodil Potsworth', role: 'Innkeeper of the hold', at: [11, 6], face: 'left', item: 'shares' },
-    ingrid_h: { area: 'gatehall', beast: 'adv-dw-ingrid', rate: 1, name: 'Ingrid Coalbright', role: 'Forge-master', at: [5, 14], face: 'left', guest: 'hold' },
+    ingrid_h: { area: 'gatehall', beast: 'adv-dw-ingrid', rate: 1, name: 'Ingrid Coalbright', role: 'Forge-master', at: [7, 13], face: 'left', guest: 'hold' },
     hamm: { area: 'gatelodge', room: 'h-hamm', name: 'Hamm Stonebuckle', role: 'Gatekeeper, right side', at: [3, 3], face: 'down', late: true },
-    rolf: { area: 'deeps', beast: 'adv-dw-pell', rate: 1, name: 'Rolf Ironwheel', role: 'Master of the cart yard', at: [16, 9], face: 'left', item: 'carts' },
-    ingrid: { area: 'deeps', beast: 'adv-dw-ingrid', rate: 1, name: 'Ingrid Coalbright', role: 'Forge-master', at: [9, 5], face: 'left', item: 'forgeheat' },
+    rolf: { area: 'deeps', beast: 'adv-dw-pell', rate: 1, name: 'Rolf Ironwheel', role: 'Master of the cart yard', at: [17, 8], face: 'left', item: 'carts' },
+    ingrid: { area: 'deeps', beast: 'adv-dw-ingrid', rate: 1, name: 'Ingrid Coalbright', role: 'Forge-master', at: [8, 3], face: 'left', item: 'forgeheat' },
     oskar: { area: 'summit', beast: 'adv-dw-oskar', rate: 1, name: 'Old Oskar', role: 'On watch', at: [4, 11], face: 'right', chief: 'star' },
-    ingrid_s: { area: 'summit', beast: 'adv-dw-ingrid', rate: 1, name: 'Ingrid Coalbright', role: 'Forge-master', at: [4, 13], face: 'right', guest: 'star' },
-    brannoc_s: { area: 'summit', beast: 'adv-dw-brannoc', rate: 1, name: 'Brannoc Flintbeard', role: 'Doorwarden of the hold', at: [5, 14], face: 'right', guest: 'star' },
+    ingrid_s: { area: 'summit', beast: 'adv-dw-ingrid', rate: 1, name: 'Ingrid Coalbright', role: 'Forge-master', at: [7, 12], face: 'right', guest: 'star' },
+    brannoc_s: { area: 'summit', beast: 'adv-dw-brannoc', rate: 1, name: 'Brannoc Flintbeard', role: 'Doorwarden of the hold', at: [8, 13], face: 'right', guest: 'star' },
     sigrun: { area: 'summit', beast: 'adv-dw-sigrun', rate: 1, name: 'Sigrun Skyhammer', role: 'Keeper of the sky chart', at: [14, 13], face: 'right', item: 'skychart' },
-    tamsa: { area: 'summit', beast: 'adv-dw-tamsa', rate: 1, name: 'Tamsa', role: 'Cook. Also hums', at: [14, 4], face: 'right', item: 'quilt' },
-    maven: { area: 'summit', beast: 'adv-dw-maven', rate: 1, name: 'Maven Brightwick', role: 'Lantern-maker', at: [6, 8], face: 'right', item: 'skylamps' }
+    tamsa: { area: 'summit', beast: 'adv-dw-tamsa', rate: 1, name: 'Tamsa', role: 'Cook. Also hums', at: [9, 5], face: 'left', item: 'quilt' },
+    maven: { area: 'summit', beast: 'adv-dw-maven', rate: 1, name: 'Maven Brightwick', role: 'Lantern-maker', at: [10, 14], face: 'up', item: 'skylamps' }
   });
   W = {
     brannoc: {

@@ -75,7 +75,7 @@
   Fl.ok = function (s) { var seen = {}; return Array.isArray(s) && s.length === 6 && s.every(function (a, i) { return Array.isArray(a) && a.every(function (n, k) { if (n !== (n | 0) || n < 0 || n > 35 || seen[n]) return false; seen[n] = 1; var q = Fl.star(n); return k ? Fl.near(a[k - 1], n) && (q < 0 || q === i && k === a.length - 1) : q === i; }); }); };
 
   // the quilt: six by six. Every patch is a square or an oblong with exactly one number in it, and the number is how many squares it covers. The state is a list of patches [x, y, across, down].
-  var Qu = (R.Quilt = { x0: 1, y0: 4, N: 6, NUM: '400020060800000043000000400000000203'.split('').map(Number), START: [] });
+  var Qu = (R.Quilt = { x0: 2, y0: 4, N: 6, NUM: '400020060800000043000000400000000203'.split('').map(Number), START: [] });
   Qu.cells = function (p) { var o = [], x, y; for (y = p[1]; y < p[1] + p[3]; y++) for (x = p[0]; x < p[0] + p[2]; x++) o.push(y * 6 + x); return o; };
   Qu.at = function (s, n) { var i; for (i = 0; i < s.length; i++) if (Qu.cells(s[i]).indexOf(n) >= 0) return i; return -1; };
   Qu.box = function (a, b) { var x = Math.min(a % 6, b % 6), y = Math.min(a / 6 | 0, b / 6 | 0); return [x, y, Math.abs(a % 6 - b % 6) + 1, Math.abs((a / 6 | 0) - (b / 6 | 0)) + 1]; };
