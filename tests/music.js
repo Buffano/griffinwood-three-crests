@@ -11,6 +11,6 @@ Object.keys(A.TUNES).forEach(k => {
 Object.values(M.TUNES).forEach(t => t.lead.concat(t.arp).forEach(v => assert(['flute', 'harp', 'musicbox', 'lute', 'bell', 'strings', 'fiddle', 'accordion', 'horn', 'clarinet'].includes(v), v)));
 Object.keys(R.CHAPTERS).forEach(c => assert(M.CHAPTERS[c], 'no tune for ' + c));
 Object.entries(M.CHAPTERS).concat(Object.entries(M.AREAS)).forEach(([k, a]) => { assert(A.TUNES[a[0]], k + ' tune'); assert(a[1] === null || A.ROOMS[a[1]], k + ' sound ' + a[1]); });
-const src = fs.readdirSync(path.join(__dirname, '../js/adventure')).filter(f => f.startsWith('chapter')).map(f => fs.readFileSync(path.join(__dirname, '../js/adventure', f), 'utf8')).join('\n');
+const src = fs.readdirSync(path.join(__dirname, '../js/adventure')).filter(f => /^chapter|^rooms/.test(f)).map(f => fs.readFileSync(path.join(__dirname, '../js/adventure', f), 'utf8')).join('\n');
 Object.keys(M.AREAS).filter(a => a !== 'village').forEach(a => assert(new RegExp("(^|[ '.])" + a + "('|: | = )", 'm').test(src), 'no such place: ' + a));
 console.log('music ok:', Object.keys(A.TUNES).length, 'tunes');

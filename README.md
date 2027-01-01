@@ -13,6 +13,7 @@ Phaser 3.80.1 (a copy is in `js/lib/`), plain `<script>` files, no build step.
 - `js/adventure/rules8.js`, `story8.js`, `art8.js`, `chapter17.js`: the road north to Mossback Rise (`js/mossback.js`, `js/interior-north.js`, copied from Griffinwood Village)
 - `js/adventure/rules9.js`, `story9.js`, `art9.js`, `chapter18.js`: Bellmeadow (`js/bellmeadow.js`, `js/interior-north2.js`, copied from Griffinwood Village)
 - `js/adventure/rules10.js`, `story10.js`, `art10.js`, `chapter19.js`, `chapter20.js`, `chapter21.js`: the Corkscrew, the dwarves' hold and the Star Chamber (`js/corkscrew.js`, `js/hold-art.js`, `js/gatehall.js`, `js/deeps.js`, `js/starchamber.js`, `js/interior-hold.js`, `js/interior-deeps.js`, `js/interior-star.js`, copied from Griffinwood Village)
+- `js/adventure/rooms.js`, `favors2.js`: the rooms of Velmarrow and the Owlery, and the favors asked there and further north
 - `js/adventure/music.js`: a tune and background sounds for every place, as plain notes; `js/audio.js` plays them
 - `js/adventure/travel.js`: the map, and saving a journey as a code or file
 - `sw.js`: keeps the whole game on the device, so it plays without internet; `tools/build-site.sh` gives it the release's version and file list

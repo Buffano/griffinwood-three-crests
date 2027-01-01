@@ -38,7 +38,7 @@
   R.favorTalk = function (s, id) {
     var keys = Object.keys(R.FAVORS), i, k, F, n, st, d = ST.CAST[id]; if (!s.ended) return null;
     for (i = 0; i < keys.length; i++) { k = keys[i]; st = R.stepOf(s, k); if (st && st.talk === id && (s.met[id] || !(d && (d.item || d.chief)))) return { k: k, lines: st.say, to: s.fav[k] + 1 }; }
-    for (i = 0; i < keys.length; i++) { k = keys[i]; F = R.FAVORS[k]; n = s.fav[k] || 0; if (F.who !== id || n === DONE) continue; if (!n) { if (s.met[id]) return { k: k, lines: F.ask, to: 1 }; } else return n > F.steps.length ? { k: k, lines: F.end, to: DONE } : { k: k, lines: F.wait }; }
+    for (i = 0; i < keys.length; i++) { k = keys[i]; F = R.FAVORS[k]; n = s.fav[k] || 0; if (F.who !== id || n === DONE) continue; if (!n && d && (d.item && !(s.got && s.got[d.item]) || d.chief && !(s.done && s.done[d.chief]))) continue; if (!n) { if (s.met[id]) return { k: k, lines: F.ask, to: 1 }; } else return n > F.steps.length ? { k: k, lines: F.end, to: DONE } : { k: k, lines: F.wait }; }
     return null;
   };
   var fresh = R.fresh, load = R.load;
