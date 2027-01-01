@@ -54,10 +54,11 @@
       var cam = S.cameras.main; cam.setRoundPixels(true); S.fit(); S.scale.on('resize', S.fit, S); cam.centerOn(w.center.x, w.center.y);
       S.input.on('wheel', function (p, o, dx, dy) { if (U.busy()) return; var z = [1, 1.5, 2], i = z.indexOf(S.zoom); S.zoom = z[Math.max(0, Math.min(2, (i < 0 ? 1 : i) + (dy > 0 ? -1 : 1)))]; S.zoomed = true; cam.zoomTo(S.zoom, 200); S.frame(); });
       GW.World.setDaylight(S, S.t);
-      U.listen({ act: function () { S.act(); }, menu: function () { U.menu({ look: function () { S.restyle(); }, fresh: S.fresh, tool: S.S && S.S.hero.tool, notes: S.S && S.S.ended ? R.notes(S.S) : null, done: S.S ? R.favorsDone(S.S) : 0, swap: function (t) { S.S.hero.tool = t; if (S.flame) S.snuff(true); S.dress(); S.refresh(); store(S.S); } }); } });
+      function put(q) { S.S = null; store(q); location.reload(); }
+      U.listen({ act: function () { S.act(); }, map: function () { if (!S.S || !S.S.ended || S.lock) return; GW.AdvTravel.open(S, function (c) { sfx('door'); S.goTo(c === 'village' ? 'village' : GW.AdvTravel.DOOR[c]); }); }, menu: function () { U.menu({ bag: function () { GW.AdvTravel.bag(S.S, put); }, look: function () { S.restyle(); }, fresh: S.fresh, tool: S.S && S.S.hero.tool, notes: S.S && S.S.ended ? R.notes(S.S) : null, done: S.S ? R.favorsDone(S.S) : 0, swap: function (t) { S.S.hero.tool = t; if (S.flame) S.snuff(true); S.dress(); S.refresh(); store(S.S); } }); } });
       safe(function () { GW.Audio.install({ getTime: function () { return S.t; }, container: document.getElementById('sound') }); });
       S.titlePan = true; var s = saved(); safe(function () { GW.Audio.tune('title'); });
-      U.title(s, { go: function () { S.begin(s, false); }, fresh: function () { S.newHero(); } });
+      U.title(s, { go: function () { S.begin(s, false); }, fresh: function () { S.newHero(); }, bag: function () { GW.AdvTravel.bag(null, put); } });
       var ld = document.getElementById('load'); if (ld) { ld.classList.add('gone'); setTimeout(function () { ld.remove(); }, 600); }
     },
     fit: function () { if (!this.zoomed) this.zoom = window.innerWidth < 640 ? 1 : 1.5; this.cameras.main.setZoom(this.zoom); this.frame(); },

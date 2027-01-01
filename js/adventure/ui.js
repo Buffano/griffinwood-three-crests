@@ -18,6 +18,7 @@
     $('t-new').className = save ? 'btn plain' : 'btn';
     $('t-go').onclick = function () { U.show('title', false); on.go(); };
     $('t-new').onclick = function () { U.show('title', false); on.fresh(); };
+    $('t-bag').hidden = !!save; $('t-bag').onclick = function () { on.bag(); };
     (save ? $('t-go') : $('t-new')).focus();
   };
 
@@ -85,6 +86,7 @@
   // ------------------------------------------------------------------ crests, feathers, messages
   // view (later chapters): { icons: [{ kind, on, name }], goal }; without it the three crests are shown
   U.hud = function (s, story, view) {
+    $('b-map').hidden = !s.ended;
     if (view) { U.show('hud', true); $('h-crests').textContent = ''; view.icons.forEach(function (i) { var c = el('canvas'); A.crestCanvas(c, i.kind, i.on); c.title = i.name + (i.on ? ' (done)' : ''); c.setAttribute('role', 'img'); c.setAttribute('aria-label', c.title); $('h-crests').append(c); }); $('h-goal').textContent = view.goal; var moon = s.area !== 'village'; $('h-what').textContent = moon ? 'Pennies' : 'Feathers'; $('h-feathers').textContent = moon ? R.pennyCount(s) + ' / ' + R.pennyMax() : s.feathers.length + ' / ' + R.FEATHERS; return; }
     U.show('hud', true); var n = R.crestCount(s), box = $('h-crests'); box.textContent = '';
     R.CRESTS.forEach(function (k) { var c = el('canvas'); A.crestCanvas(c, k, s.crests[k]); c.id = 'crest-' + k; c.title = story.CRESTS[k].name + (s.crests[k] ? ' (awake)' : ' (asleep)'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', c.title); box.append(c); });
@@ -103,7 +105,7 @@
   // ------------------------------------------------------------------ menu and ending
   U.menu = function (on) {
     var open = $('menu').hidden; U.show('menu', open); if (!open) return;
-    $('m-back').onclick = function () { U.show('menu', false); }; $('m-look').onclick = function () { U.show('menu', false); on.look(); };
+    $('m-back').onclick = function () { U.show('menu', false); }; $('m-look').onclick = function () { U.show('menu', false); on.look(); }; $('m-bag').onclick = function () { U.show('menu', false); on.bag(); };
     var box = $('m-tools'); box.textContent = ''; box.parentNode.hidden = !on.tool; R.CHOICES.tool.forEach(function (t) { var b = el('button', 'opt' + (t.id === on.tool ? ' on' : '')), c = el('canvas', 'tic'); b.type = 'button'; b.dataset.tool = t.id; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', t.id === on.tool); c.width = 26; c.height = 36; A.frame(c, A.hero({ color: 'plum', hat: 'knit', hair: 'curly', skin: 'b', tool: t.id }), { anim: 'idle', dir: 'down', f: 0 }); b.append(c, el('span', '', t.label)); b.onclick = function () { on.tool = t.id; on.swap(t.id); [].forEach.call(box.children, function (o) { var y = o === b; o.classList.toggle('on', y); o.setAttribute('aria-checked', y); }); $('m-how').textContent = t.how; }; box.append(b); });
     $('m-how').textContent = on.tool ? R.pick('tool', on.tool).how : '';
     $('m-new').onclick = function () { var b = $('m-new'); if (b.dataset.sure) { on.fresh(); return; } b.dataset.sure = '1'; b.textContent = 'Erase this journey? Press again'; setTimeout(function () { delete b.dataset.sure; b.textContent = 'Start over'; }, 4000); };
@@ -118,7 +120,7 @@
     $('e-title').textContent = card ? card.title : 'Welcome home'; if (card) $('e-line').textContent = card.line; $('e-next').textContent = card ? '' : R.CHAPTERS.academy.live ? 'The gate is open, and so are three more chapters.' : 'The gate is open. Chapter two is through the castle doors.';
     U.show('ending', true); $('e-stay').onclick = function () { U.show('ending', false); on.stay(); }; $('e-new').onclick = function () { U.show('ending', false); on.fresh(); }; $('e-stay').focus();
   };
-  U.busy = function () { return !!talk || ['title', 'creator', 'menu', 'ending'].some(function (i) { return !$(i).hidden; }); };
+  U.busy = function () { return !!talk || ['title', 'creator', 'menu', 'ending', 'map', 'bag'].some(function (i) { return !$(i).hidden; }); };
 
   // ------------------------------------------------------------------ input: keys, stick and button become one direction and one press
   var I = (U.input = { x: 0, y: 0, press: null }), down = {}, stick = null;
@@ -131,6 +133,8 @@
   U.listen = function (on) {
     window.addEventListener('keydown', function (e) {
       if (e.target && e.target.tagName === 'INPUT') return; held = e.shiftKey;
+      if (e.code === 'Escape' && (!$('map').hidden || !$('bag').hidden)) { U.show('map', false); U.show('bag', false); e.preventDefault(); return; } if (e.target && e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'KeyM' && !e.repeat && (!U.busy() || !$('map').hidden)) { if (!$('map').hidden) U.show('map', false); else on.map(); return; }
       if (e.code === 'Escape') { if (!$('menu').hidden || !U.busy()) on.menu(); e.preventDefault(); return; }
       var k = KEYS[e.code], act = e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter';
       if (talk && act) { if (e.target && e.target.closest && e.target.closest('#k-choices')) { if (e.code === 'KeyE' && !e.repeat) e.target.click(); return; } e.preventDefault(); if (!e.repeat) U.advance(); return; }
@@ -143,6 +147,7 @@
     $('talk').addEventListener('click', function () { U.advance(); });
     $('b-act').addEventListener('pointerdown', function (e) { e.preventDefault(); if (!U.advance() && !U.busy()) on.act(); });
     $('b-run').addEventListener('click', function () { runs(!run); $('b-run').blur(); });
+    $('b-map').onclick = function () { $('b-map').blur(); if (!U.busy()) on.map(); };
     $('b-menu').onclick = function () { if (!talk) on.menu(); };
     // floating stick: appears wherever the thumb lands on the picture
     var pad = $('pad'), base = $('stick'), nub = $('nub'), RAD = 46;
