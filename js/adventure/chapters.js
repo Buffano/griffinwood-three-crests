@@ -19,7 +19,7 @@
     charms:  { chap: 'academy', room: 'class-charms', js: ['interior', 'interior-classrooms'], t: 0.42, name: 'Charms', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [3, 5], label: 'Hall' }] },
     runes:   { chap: 'academy', room: 'class-runes', js: ['interior', 'interior-classrooms2'], t: 0.42, name: 'Runes and Riddles', at: [1, 7], face: 'right', shut: [], exits: [{ at: [0, 7], to: 'hall', arrive: [10, 6], label: 'Hall' }] }
   };
-  var NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'], X = { hint: {}, reset: {}, finale: {}, arrives: {}, icon: { castle: 'supper', quay: 'goose', academy: 'book', canal: 'gutter' }, lead: { canal: 'The West Gate is open. Velmarrow is that way.' }, doors: { canal: [1, 19, 'West Gate'] } };      // X: what later chapter files plug in
+  var NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one'], X = { hint: {}, reset: {}, finale: {}, arrives: {}, icon: { castle: 'supper', quay: 'goose', academy: 'book', canal: 'gutter' }, lead: { canal: 'The West Gate is open. Velmarrow is that way.' }, doors: { canal: [1, 19, 'West Gate'] } };      // X: what later chapter files plug in
   var ACTS = [['castle', 'quay', 'academy'], ['canal', 'oldq', 'heights', 'crown', 'sunken'], ['forest', 'garden', 'orchard'], ['stairs', 'grounds', 'watch', 'vault']];
   var FIRST = { castle: 'royal', quay: 'quay', academy: 'hall', canal: 'canal' };
   M.PLACES = PLACES; M.EXTRA = X; X.first = FIRST; X.ACTS = ACTS;
@@ -99,7 +99,7 @@
 
   // ------------------------------------------------------------------ the village side: three doors and the windlass
   M.outside = function () {
-    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S); A.make3(S); A.make4(S); A.make5(S); A.make6(S); A.make7(S); A.make8(S); A.make9(S);
+    var S = this, d; S.places = {}; S.place = null; S.home = S.people; S.homeTall = S.tall; A.make2(S); A.make3(S); A.make4(S); A.make5(S); A.make6(S); A.make7(S); A.make8(S); A.make9(S); A.make10(S);
     d = person(S, 'dunstan'); S.home.dunstan = d; S.shut.add('12,2');
     S.wheels = [[13, 2], [14, 2], [15, 2]].map(function (c) { S.shut.add(k2(c[0], c[1])); return prop(S, c[0], c[1], 'adv-wheel', 'f0', 31 / 36); });
     S.things = S.wheels.map(function (w, i) { return { x: 13 + i, y: 2, tool: true, text: function () { return R.CHAPTERS.quay.live && S.S.ended && !S.S.got.wheel ? 'Turn the wheel' : ''; }, fn: function () { S.turnWheel(i); } }; });
@@ -124,7 +124,7 @@
     return { icons: R.CHAPTERS[c].items.map(function (i) { return { kind: i, on: !!s.got[i], name: ST.ITEMS[i].name }; }), goal: goal };
   };
   M.refreshPlace = function () {
-    var S = this, s = S.S, pl = S.place; Object.keys(S.people).forEach(function (id) { var d = ST.CAST[id], n = S.people[id]; if (!d) return; var c = d.item ? R.chapterOf(d.item) : d.chief; if (!pl) { var on = s.ended && R.CHAPTERS.quay.live; n.sp.setVisible(on); n.sh.setVisible(on); n.off = !on; } n.want = !n.off && !!c && !s.done[c] && (d.item ? !s.got[d.item] : !s.met[id] || R.chapterCount(s, c) === 3); });
+    var S = this, s = S.S, pl = S.place; Object.keys(S.people).forEach(function (id) { var d = ST.CAST[id], n = S.people[id]; if (!d) return; var c = d.item ? R.chapterOf(d.item) : d.chief; if (!pl) { var on = s.ended && R.CHAPTERS.quay.live; n.sp.setVisible(on); n.sh.setVisible(on); n.off = !on; } if (pl && d.guest) { var here = R.chapterCount(s, d.guest) === 3, cell = k2(d.at[0], d.at[1]); n.sp.setVisible(here); n.sh.setVisible(here); n.off = !here; pl.block[here ? 'add' : 'delete'](cell); } n.want = !n.off && !!c && !s.done[c] && (d.item ? !s.got[d.item] : !s.met[id] || R.chapterCount(s, c) === 3); });
     if (!pl) S.wheels.forEach(function (w, i) { w.setFrame('f' + (s.got.wheel ? 0 : s.pz.wheels[i])); }); else { if (pl.refresh) pl.refresh(); (pl.gates || []).forEach(function (f) { f(); }); }
   };
 

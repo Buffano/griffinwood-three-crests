@@ -1,5 +1,5 @@
 /* node tests/velmarrow.js : rules of the Velmarrow chapters, without a browser. Ends with FAILED []. */
-var R = require('../js/adventure/rules9.js'), bad = []; function ok(n, v) { if (!v) bad.push(n); }
+var R = require('../js/adventure/rules10.js'), bad = []; function ok(n, v) { if (!v) bad.push(n); }
 var S = R.Sorry, G = R.Gutter, C = R.Clouds, ans = S.SETS.map(function (s, n) { return S.answer(n); }); ok('one honest bandit ' + ans, ans.slice().sort().join() === '0,1,2');
 ok('gutter goal', G.solved(G.GOAL)); ok('gutter starts wrong', !G.solved(G.START)); var t = G.START.slice(), n = 0, h; while ((h = G.hint(t)) >= 0 && n++ < 80) t[h] = G.turn(t[h]); ok('gutter hints lead home', G.solved(t)); console.log('gutter: turns', n);
 G.START.forEach(function (v, i) { var a = v, m = 0; while (a !== G.GOAL[i] && m++ < 4) a = G.turn(a); ok('gutter tile ' + i, a === G.GOAL[i]); });

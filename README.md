@@ -12,6 +12,7 @@ Phaser 3.80.1 (loaded from cdnjs), plain `<script>` files, no build step.
 - `js/adventure/rules7.js`, `story7.js`, `art7.js`: chapters thirteen to sixteen; `chapter13.js`: the Great Staircase, music, beasts and the four houses; `chapter14.js`: the Academy grounds; `chapter15.js`: the barracks and the dungeon; `chapter16.js`: the vault, the clockwork vault, the Gearworks and the stopped clocks
 - `js/adventure/rules8.js`, `story8.js`, `art8.js`, `chapter17.js`: the road north to Mossback Rise (`js/mossback.js`, `js/interior-north.js`, copied from Griffinwood Village)
 - `js/adventure/rules9.js`, `story9.js`, `art9.js`, `chapter18.js`: Bellmeadow (`js/bellmeadow.js`, `js/interior-north2.js`, copied from Griffinwood Village)
+- `js/adventure/rules10.js`, `story10.js`, `art10.js`, `chapter19.js`: the Corkscrew (`js/corkscrew.js`, `js/hold-art.js`, copied from Griffinwood Village)
 - `manifest.webmanifest`, `icons/`: the Home Screen icon (the three crests) and full-screen play
 - `js/westroad*.js`, `roadtrip.js`, `canal.js`, `oldquarter.js`, `heights.js`, `crown.js`, `sunken.js`, `velmarrow-art.js`: the road and city maps, copied from Griffinwood Village (the last four districts are waiting for their chapters)
 - `js/adventure/favors.js`: side quests, moon pennies and the favor list

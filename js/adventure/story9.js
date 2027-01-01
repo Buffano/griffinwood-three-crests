@@ -17,7 +17,7 @@
       again: [['hale', 'Nell\'s in the pasture. Jory\'s up by the burrows. Posy\'s with her bees. And I\'m... what was I? Twelve. I was on twelve.']],
       finale: [['hale', 'Hush, now. Listen to that. The flowers are ringing. Here they come. One for the brown one, two for the white...'], ['nell', 'He\'s doing it. He\'s actually doing it. Nobody breathe.'], ['hale', '...thirty-five, thirty-six, thirty-seven... and three...'], ['hale', 'Three in HATS? Down at Mossback? With a birthday cake?'],
                ['hale', 'Then that\'s FORTY! Forty! All present!'], ['jory', 'The marmot just whistled! But in a happy way!'], ['hale', 'Every bell on the mountain, {name}. I\'ve not heard that in years. Here, sit by my fire any time you like. The kettle\'s shaped like a goat.'],
-               ['hale', 'The road goes on, up to the cliff. They call it the Corkscrew. It\'s where that glow comes from. But the lift\'s being mended, so there\'s no going up today.']],
+               ['hale', 'The road goes on, up to the cliff. They call it the Corkscrew. It\'s where that glow comes from. Go and have a look. And take a hat.']],
       done: [['hale', 'Forty! I counted again, just for fun. Still forty!']]
     },
     nell: {

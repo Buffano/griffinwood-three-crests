@@ -1,6 +1,6 @@
 /* Griffinwood: The Three Crests - tests/school.js : the puzzles of chapters thirteen to sixteen. Every one can be solved, and the logic ones in only one way. */
 'use strict';
-global.window = global; ['rules', 'rules2', 'rules3', 'rules4', 'rules5', 'rules6', 'rules7', 'rules8', 'rules9'].forEach(function (f) { require('../js/adventure/' + f + '.js'); });
+global.window = global; ['rules', 'rules2', 'rules3', 'rules4', 'rules5', 'rules6', 'rules7', 'rules8', 'rules9', 'rules10'].forEach(function (f) { require('../js/adventure/' + f + '.js'); });
 var R = GW.AdvRules, bad = 0; function ok(v, t) { if (!v) { bad++; console.log('  not ok: ' + t); } }
 function one(n, o) { var a = o.all(), z = a[0]; ok(a.length === 1, n + ' has ' + a.length + ' answers'); ok(o.solved(z), n + ' answer is not accepted'); if (o.START) ok(!o.solved(o.START), n + ' starts solved'); }
 one('band', R.Band); one('buckets', R.Buckets); one('pots', R.Pots); one('cogs', R.Cogs); one('duel', R.Duel); one('torches', R.Torches); ok(!R.Duel.solved([]) && !R.Torches.solved([]), 'empty board counts as solved');

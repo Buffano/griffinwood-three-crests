@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the puzzle rules
-        run: node tests/rules.js && node tests/chapters.js && node tests/favors.js && node tests/velmarrow.js && node tests/wood.js && node tests/school.js && node tests/art.js && node tests/story.js
+        run: node tests/rules.js && node tests/chapters.js && node tests/favors.js && node tests/velmarrow.js && node tests/wood.js && node tests/school.js && node tests/art.js && node tests/story.js && node tests/north.js
       - name: Collect the site (versioned script links, so old copies are never served from a cache)
         run: |
           mkdir _site && cp -r js icons manifest.webmanifest _site/ && touch _site/.nojekyll
