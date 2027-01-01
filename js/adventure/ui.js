@@ -108,6 +108,7 @@
     $('m-how').textContent = on.tool ? R.pick('tool', on.tool).how : '';
     $('m-new').onclick = function () { var b = $('m-new'); if (b.dataset.sure) { on.fresh(); return; } b.dataset.sure = '1'; b.textContent = 'Erase this journey? Press again'; setTimeout(function () { delete b.dataset.sure; b.textContent = 'Start over'; }, 4000); };
     var nb = $('m-notes'); nb.parentNode.hidden = !on.notes; nb.textContent = ''; if (on.notes) { on.notes.forEach(function (n) { var li = el('li', '', n.text); li.prepend(el('b', '', n.name + ': ')); nb.append(li); }); if (!on.notes.length) nb.append(el('li', '', on.done >= Object.keys(R.FAVORS).length ? 'Every favor is done. People are saying nice things about you.' : 'Nothing to do just now. Look for people with a blue mark.')); }
+    ['music', 'sound'].forEach(function (k) { var v = $('v-' + k), q = window.GW.Audio; v.value = Math.round(q.volume(k) * 10); v.oninput = function () { q.volume(k, v.value / 10); if (!q.isOn() && +v.value > 0) q.setOn(true); if (k === 'sound') U.blip('click'); }; });
     $('m-back').focus();
   };
   U.ending = function (s, on, card) {

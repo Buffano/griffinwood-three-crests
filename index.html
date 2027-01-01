@@ -92,6 +92,7 @@
   #banner.on{opacity:1}#bn-s{color:var(--gold);font-size:20px;font-style:italic}#bn-b{font-size:clamp(32px,7vw,54px);line-height:1.1;font-weight:bold}
   #menu,#ending{background:rgba(29,22,48,.6)}
   .panel{width:min(400px,100%);margin:auto;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center}
+  #m-vols{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;margin-top:8px;text-align:left;font-size:15px}#m-vols input{width:100%;height:36px;margin:0;accent-color:var(--gold)}
   .panel h2{font-size:28px;line-height:1.1;color:var(--gold)}#e-hero{width:130px;height:180px;margin:-6px auto}
   @media (max-width:700px){
     #creator{align-items:flex-start;padding:8px}
@@ -147,7 +148,7 @@
   </form>
 </div>
 <div id="menu" class="full" hidden><div class="card panel"><h2>Taking a rest</h2><p>Your journey is saved in this browser.</p>
-  <button class="btn" id="m-back" type="button">Back to the game</button><div><h3>Your tool</h3><div class="opts" id="m-tools" role="radiogroup" aria-label="Your tool"></div><p id="m-how"></p></div><div><h3>Favors</h3><ul id="m-notes"></ul></div><div class="row" id="m-sound"></div><button class="btn plain" id="m-look" type="button">Change look</button><button class="btn plain" id="m-new" type="button">Start over</button></div></div>
+  <button class="btn" id="m-back" type="button">Back to the game</button><div><h3>Your tool</h3><div class="opts" id="m-tools" role="radiogroup" aria-label="Your tool"></div><p id="m-how"></p></div><div><h3>Favors</h3><ul id="m-notes"></ul></div><div><h3>Sound</h3><div class="row" id="m-sound"></div><div id="m-vols"><label for="v-music">Music</label><input id="v-music" type="range" min="0" max="10" step="1"><label for="v-sound">Sounds</label><input id="v-sound" type="range" min="0" max="10" step="1"></div></div><button class="btn plain" id="m-look" type="button">Change look</button><button class="btn plain" id="m-new" type="button">Start over</button></div></div>
 <div id="ending" class="full" hidden><div class="card panel"><canvas id="e-hero" width="26" height="36"></canvas><h2 id="e-title">Welcome home</h2><p id="e-line"></p><p id="e-stats"></p><p id="e-next"></p>
   <button class="btn" id="e-stay" type="button">Keep exploring</button><button class="btn plain" id="e-new" type="button">Play again with a new hero</button></div></div>
 
@@ -159,6 +160,7 @@
 <script src="js/harbor.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/adventure/music.js"></script>
 <script src="js/adventure/rules.js"></script>
 <script src="js/adventure/story.js"></script>
 <script src="js/adventure/art.js"></script>

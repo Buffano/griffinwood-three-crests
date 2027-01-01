@@ -21,7 +21,7 @@
   var GW = root.GW = root.GW || {};
 
   var STORE_KEY = 'griffinwood-adventure-audio-v1';
-  var LEVELS = { master: 0.8, music: 0.5, amb: 0.55, sfx: 0.9 };
+  var LEVELS = { master: 0.8, music: 0.62, amb: 0.55, sfx: 0.9 };
 
   // ------------------------------------------------------------------------------------------
   // The tune: "Griffinwood Green", an original 16-bar piece in F major, 4/4 at 88 bpm
@@ -63,6 +63,13 @@
     Am:  { harp: ['A2', 'E3', 'A3', 'C4', 'E4'], bass: ['A1', 'E2'], pad: ['A3', 'C4', 'E4'] },
     Gm7: { harp: ['G2', 'D3', 'F3', 'Bb3', 'D4'], bass: ['G1', 'D2'], pad: ['F3', 'Bb3', 'D4'] }
   };
+  // any other chord is worked out from its name: F#m, D7, Gm7, Eb
+  function chord(name) {
+    if (CHORD_TONES[name]) return { harp: CHORD_TONES[name].harp.map(noteToMidi), bass: CHORD_TONES[name].bass.map(noteToMidi), pad: CHORD_TONES[name].pad.map(noteToMidi) };
+    var m = /^([A-G](?:#|b)?)(m?)(7?)$/.exec(name); if (!m) return null;
+    var pc = noteToMidi(m[1] + '4') % 12, third = m[2] ? 3 : 4, low = 45 + (pc - 9 + 12) % 12, bs = 31 + (pc - 7 + 12) % 12;      // harp roots A2..G#3, bass roots G1..F#2
+    return { harp: [low, low + 7, low + (m[3] ? 10 : 12), low + 12 + third, low + 19], bass: [bs, bs + 7], pad: [0, third, m[3] ? 10 : 7].map(function (d) { var n = pc + d; return 55 + ((n - 7) % 12 + 12) % 12; }).sort(function (a, b) { return a - b; }) };
+  }
   var HARP_DAY = [0, 1, 2, 3, 4, 3, 2, 1];   // eighth notes
   var HARP_NIGHT = [0, 2, 3, 2];             // quarter notes, softer
 
@@ -113,7 +120,35 @@
     var loopBeats = song.melody.length * bpb;
     return { events: ev, loopBeats: loopBeats, loopSeconds: loopBeats * 60 / song.bpm, errors: errors };
   }
-  var COMPILED = compileSong(SONG);
+  // the other tunes (js/adventure/music.js): sections, a melody that changes hands, and their own instruments
+  function compileTune(d) {
+    var ev = [], errors = [], beat0 = 0, bars = 0, part = 0, up = d.up || 0, src = d.of ? { A: { melody: SONG.melody, chords: SONG.chords } } : d, bpb = d.beats;
+    d.form.split('').forEach(function (k) {
+      var q = src[k]; if (!q || q.melody.length !== q.chords.length) { errors.push('section ' + k); return; }
+      q.melody.forEach(function (bar, bi) {
+        var b = 0, b0 = beat0 + bi * bpb, c = chord(q.chords[bi]), turn = part + (bi >> 3);
+        bar.split(',').forEach(function (tok) {
+          var p = tok.trim().split(/\s+/), n = parseFloat(p[1]), m = p[0] === 'r' ? null : noteToMidi(p[0]); if (p[0] !== 'r' && m == null) errors.push('bad note ' + p[0]);
+          if (m != null) { ev.push({ beat: b0 + b, dur: n, voice: 'lead', lead: d.lead, second: d.second, turn: turn, midi: m + up, vel: 0.9, layer: 'day' }); if (n >= 1) ev.push({ beat: b0 + b, dur: n, voice: 'lead', lead: d.lead, turn: turn + 1, midi: m + up, vel: 0.6, layer: 'night', soft: true }); }
+          b += n;
+        });
+        if (Math.abs(b - bpb) > 1e-6) errors.push(k + ' bar ' + (bi + 1) + ' has ' + b + ' beats');
+        if (!c) { errors.push('unknown chord ' + q.chords[bi]); return; }
+        d.pulse.forEach(function (u, i) { ev.push({ beat: b0 + u[0], dur: 1.5, voice: d.arp, midi: c.harp[u[1]] + up, vel: i ? 0.5 : 0.66, layer: 'day' }); if (u[0] % 1 === 0) ev.push({ beat: b0 + u[0], dur: 2.2, voice: d.arp, midi: c.harp[u[1]] + up, vel: i ? 0.34 : 0.5, layer: 'night' }); });
+        d.bass.forEach(function (u, i) { ev.push({ beat: b0 + u[0], dur: u[2], voice: 'bass', midi: c.bass[u[1]] + up, vel: i ? 0.5 : 0.65, layer: 'both' }); });
+        ev.push({ beat: b0, dur: bpb, voice: d.pad === 'pad' ? 'pad' : d.pad + 'pad', chord: c.pad.map(function (n) { return n + up; }), vel: 0.5, layer: 'both' });
+        (d.hit || []).forEach(function (h) { ev.push({ beat: b0 + h[0], dur: 1, voice: h[1], midi: c.harp[3] + 12 + up, vel: h[2], layer: 'both' }); });
+      });
+      beat0 += q.melody.length * bpb; bars += q.melody.length; part += Math.max(1, q.melody.length >> 3);
+    });
+    ev.sort(function (a, b) { return a.beat - b.beat; });
+    return { events: ev, loopBeats: beat0, loopSeconds: beat0 * 60 / d.bpm, spb: 60 / d.bpm, parts: part, errors: errors, title: d.title, gain: d.gain || 1, cap: d.cap == null ? 1 : d.cap };
+  }
+  var COMPILED = compileSong(SONG); COMPILED.spb = 60 / SONG.bpm; COMPILED.title = SONG.title; COMPILED.gain = COMPILED.cap = 1;
+  var TUNES = { village: COMPILED };
+  function addTunes(all) { Object.keys(all).forEach(function (k) { TUNES[k] = compileTune(all[k]); }); }
+  // who has the melody: it changes hands every eight bars, moves round again each time through, and now and then everyone just plays along without it
+  function leadOf(e, loop) { return loop % 3 === 2 && e.turn === 0 && !e.soft ? null : e.lead[(e.turn + loop) % e.lead.length]; }
 
   // Night factor from getTime(): 0 by day, 1 deep night, smooth through dusk and dawn.
   // v10: the old ramp ((c + 0.3) / 0.8) left the music 32% "night" at t = 0.25, which the
@@ -198,15 +233,19 @@
     g.music = bus(LEVELS.music, 0.55);
     g.amb = bus(LEVELS.amb, 0.15);
     g.sfx = bus(LEVELS.sfx, 0.35);
-    // music layers (crossfaded by night factor)
-    g.layer = {};
-    ['day', 'night', 'both'].forEach(function (k) {
-      var l = ctx.createGain(); l.gain.value = k === 'night' ? 0 : 1; l.connect(g.music); g.layer[k] = l;
-    });
-    g.harpOut = { day: panner(ctx, g.layer.day, -0.2), night: panner(ctx, g.layer.night, -0.2) };
+    newLayers(g, 0);
     g.noise = makeNoise(ctx, 2, false);
     g.brown = makeNoise(ctx, 4, true);
     return g;
+  }
+
+  // music layers (crossfaded by night factor), a fresh set for every tune, so the old one can fade away underneath
+  function newLayers(g, fade) {
+    var ctx = g.ctx, t = ctx.currentTime, old = g.tuneBus, was = g.layer, b = ctx.createGain(); g.tuneBus = b; b.connect(g.music);
+    if (old) { old.gain.cancelScheduledValues(t); old.gain.setValueAtTime(old.gain.value, t); old.gain.linearRampToValueAtTime(0, t + fade); setTimeout(function () { try { old.disconnect(); } catch (e) {} }, fade * 1000 + 300); b.gain.setValueAtTime(0, t); b.gain.linearRampToValueAtTime(1, t + fade); }
+    g.layer = {};
+    ['day', 'night', 'both'].forEach(function (k) { var l = ctx.createGain(); l.gain.value = was ? was[k].gain.value : k === 'night' ? 0 : 1; l.connect(b); g.layer[k] = l; });
+    g.harpOut = { day: panner(ctx, g.layer.day, -0.2), night: panner(ctx, g.layer.night, -0.2), both: panner(ctx, g.layer.both, -0.2) };
   }
 
   // ------------------------------------------------------------------------------------------
@@ -279,8 +318,43 @@
     });
     a.connect(lp); lp.connect(out);
   }
-  function playEvent(g, e, t, spb) {
-    var out = g.layer[e.layer], dur = e.dur * spb;
+  // partials: [times the note, loudness, seconds it rings]: music box, bells, lute
+  function struck(g, out, t, f, parts, pk, type) {
+    var ctx = g.ctx; parts.forEach(function (p) {
+      var o = ctx.createOscillator(), a = ctx.createGain(); o.type = type || 'sine'; o.frequency.value = f * p[0];
+      a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(pk * p[1], t + 0.003); a.gain.exponentialRampToValueAtTime(0.0001, t + p[2]); o.connect(a); a.connect(out); o.start(t); o.stop(t + p[2] + 0.05);
+    });
+  }
+  // held notes: some waves together, through one filter, with a slow shake: fiddle, strings, accordion, horn, clarinet
+  var HELD = { strings: { w: 'sawtooth', det: [-7, 6], at: 0.16, rel: 0.4, cut: 3.2, top: 2600, pk: 0.05, vib: 5.2, dep: 0.003 }, fiddle: { w: 'sawtooth', det: [0], at: 0.05, rel: 0.16, cut: 4.5, top: 3600, pk: 0.072, vib: 5.8, dep: 0.006 }, accordion: { w: 'square', det: [-9, 8], at: 0.05, rel: 0.12, cut: 4, top: 3000, pk: 0.034, vib: 0, dep: 0 },
+    horn: { w: 'sawtooth', det: [0], at: 0.09, rel: 0.3, cut: 2.1, top: 1500, pk: 0.125, vib: 4.6, dep: 0.002, drop: 12 }, clarinet: { w: 'square', det: [0], at: 0.06, rel: 0.18, cut: 3.4, top: 2400, pk: 0.062, vib: 4.8, dep: 0.002 } };
+  function held(g, out, t, freqs, dur, vel, kind, soft) {
+    var ctx = g.ctx, H = HELD[kind], a = ctx.createGain(), lp = ctx.createBiquadFilter(), at = H.at * (soft ? 2 : 1), len = Math.max(at + 0.05, dur - 0.05), pk = H.pk * vel, end = t + len + H.rel, lfo, dep;
+    if (H.drop && freqs.length === 1) freqs = [freqs[0] / 2];                            // a horn sounds an octave lower
+    lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = Math.min(H.top * (soft ? 0.65 : 1), freqs[0] * H.cut + 300);
+    a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(pk, t + at); a.gain.linearRampToValueAtTime(pk * 0.85, t + len); a.gain.linearRampToValueAtTime(0.0001, end);
+    if (H.vib && freqs.length === 1) { lfo = ctx.createOscillator(); dep = ctx.createGain(); lfo.frequency.value = H.vib; dep.gain.setValueAtTime(0, t); dep.gain.linearRampToValueAtTime(freqs[0] * H.dep, t + 0.5); lfo.connect(dep); lfo.start(t); lfo.stop(end + 0.05); }
+    freqs.forEach(function (f) { H.det.forEach(function (c) { var o = ctx.createOscillator(); o.type = H.w; o.frequency.value = f; o.detune.value = c; if (dep) dep.connect(o.frequency); o.connect(a); o.start(t); o.stop(end + 0.05); }); });
+    a.connect(lp); lp.connect(out);
+  }
+  function play1(g, out, v, t, f, dur, vel, soft) {
+    if (v === 'flute') flute(g, out, t, f, dur, vel, soft);
+    else if (v === 'harp') harp(g, out, t, f, dur, vel);
+    else if (v === 'musicbox') struck(g, out, t, f, [[1, 1, 1.5], [3.01, 0.22, 0.5], [5.4, 0.08, 0.12]], 0.13 * vel);
+    else if (v === 'lute') struck(g, out, t, f, [[1, 1, 0.55], [2, 0.35, 0.3], [3, 0.12, 0.14]], 0.14 * vel, 'triangle');
+    else if (v === 'bell') struck(g, out, t, f, [[0.5, 0.4, 3], [1, 1, 2.6], [1.19, 0.3, 1.6], [2, 0.35, 1.2], [2.74, 0.15, 0.6]], 0.075 * vel);
+    else if (HELD[v]) held(g, out, t, [f], dur, vel, v, soft);
+  }
+  var LEADS = { strings: 2.3, clarinet: 1.75, musicbox: 2.1, lute: 2, horn: 1.55, fiddle: 1.75, accordion: 1.55, flute: 1.05 };      // so that whoever has the melody is heard over the rest
+  function playEvent(g, e, t, spb, loop) {
+    var out = g.layer[e.layer], dur = e.dur * spb, v = e.voice, k;
+    if (v === 'lead') { k = leadOf(e, loop || 0); if (k) { play1(g, out, k, t, mtof(e.midi), dur, e.vel * (LEADS[k] || 1), e.soft); if (e.second) play1(g, out, e.second, t, mtof(e.midi + 12), dur, e.vel * 0.35, e.soft); } return; }
+    if (v === 'stringspad') return held(g, out, t, e.chord.map(mtof), dur, e.vel * 0.42, 'strings', true);
+    if (v === 'accordionpad') return held(g, out, t, e.chord.map(mtof), dur * 0.9, e.vel * 0.36, 'accordion', true);
+    if (v === 'drum') { tone(g, out, t, 'sine', 130, 52, 0.17 * e.vel, 0.004, 0.2); return noiseHit(g, out, t, 'lowpass', 500, 0.6, 0.05 * e.vel, 0.003, 0.08); }
+    if (v === 'anvil') return struck(g, panner(g.ctx, out, 0.35), t, 1180, [[1, 1, 0.5], [2.76, 0.5, 0.25], [5.4, 0.25, 0.1]], 0.03 * e.vel);
+    if (v === 'tick' || v === 'tock') return tone(g, panner(g.ctx, out, v === 'tick' ? -0.3 : 0.3), t, 'square', v === 'tick' ? 1900 : 1400, v === 'tick' ? 1500 : 1100, 0.012 * e.vel, 0.001, 0.03);
+    if (v === 'musicbox' || v === 'lute' || v === 'bell') return play1(g, g.harpOut[e.layer], v, t, mtof(e.midi), dur, e.vel * 0.8);
     if (e.voice === 'flute') flute(g, out, t, mtof(e.midi), dur, e.vel, e.soft);
     else if (e.voice === 'harp') harp(g, g.harpOut[e.layer] || out, t, mtof(e.midi), dur, e.vel);
     else if (e.voice === 'bass') bass(g, out, t, mtof(e.midi), dur, e.vel);
@@ -407,11 +481,48 @@
     }
   }
   // v13: simple beds for the new rooms (pantry drips and a cold hum, hearth crackle + clock + kettle, a sea wash with a creak)
-  var ROOM_KEYS = { forest: 1, north: 1, dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1, clockwork: 1, 'pirate-ship': 1, 'pirate-tavern': 1, 'pirate-cave': 1, cay: 1, 'cay-hulk': 1, underwater: 1, gearworks: 1, 'stopped-clocks': 1, 'hulk-cellar': 1 };
+  var ROOM_KEYS = { hearth: 1, 'hearth-soft': 1, kitchen: 1, school: 1, city: 1, roofs: 1, mountain: 1, meadow: 1, forge: 1, starry: 1, forest: 1, north: 1, dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1, clockwork: 1, 'pirate-ship': 1, 'pirate-tavern': 1, 'pirate-cave': 1, cay: 1, 'cay-hulk': 1, underwater: 1, gearworks: 1, 'stopped-clocks': 1, 'hulk-cellar': 1 };
   function roomChime(g, t) { var out = panner(g.ctx, g.amb, 0); tone(g, out, t, 'sine', 1320, 1318, 0.05, 0.004, 0.9); tone(g, out, t + 0.02, 'sine', 1980, 1976, 0.025, 0.004, 0.7); }
   function roomCreak(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); tone(g, out, t, 'sawtooth', 120 + Math.random() * 60, 70, 0.018, 0.02, 0.35); noiseHit(g, out, t, 'bandpass', 500, 3, 0.012, 0.02, 0.3); }
   function roomWash(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1 - 0.5); noiseHit(g, out, t, 'lowpass', 500, 0.7, 0.05, 1.4, 2.4, 260); }
   function roomTick(g, nx, horizon, name) {
+    var rnd = Math.random, side = function (w) { return panner(g.ctx, g.amb, rnd() * 2 * w - w); }, o;
+    if (name === 'hearth' || name === 'hearth-soft' || name === 'kitchen') {             // a fire, a clock, and in kitchens something on the boil
+      if (nx.rcrack < horizon) { if (name !== 'hearth-soft') torchCrackle(g, nx.rcrack); nx.rcrack += 0.5 + rnd() * 1.7; }
+      if (nx.rdrip < horizon) { o = side(0.5); if (name === 'kitchen') { var fk = 260 + rnd() * 200; tone(g, o, nx.rdrip, 'sine', fk, fk * 1.7, 0.018, 0.005, 0.07); nx.rdrip += 0.25 + rnd() * 0.8; } else if (name === 'hearth') { tone(g, o, nx.rdrip, 'square', 1500, 1400, 0.009, 0.001, 0.02); nx.rdrip += 1; } else { dungeonDrip(g, nx.rdrip); nx.rdrip += 2.5 + rnd() * 4; } }
+      if (nx.snore < horizon) { if (name === 'kitchen') { o = side(0.8); tone(g, o, nx.snore, 'triangle', 1500 + rnd() * 900, 1400, 0.014, 0.001, 0.25); } else roomCreak(g, nx.snore); nx.snore += 5 + rnd() * 7; }
+      return;
+    }
+    if (name === 'school') {         // a page turned, a murmur down the hall, a very quiet clock
+      if (nx.rcrack < horizon) { o = side(0.9); noiseHit(g, o, nx.rcrack, 'highpass', 3600, 0.8, 0.014, 0.05, 0.22); nx.rcrack += 3.5 + rnd() * 5; }
+      if (nx.rdrip < horizon) { o = side(0.7); noiseHit(g, o, nx.rdrip, 'bandpass', 380 + rnd() * 240, 2.4, 0.016, 0.25, 0.9); nx.rdrip += 1.8 + rnd() * 2.6; }
+      if (nx.snore < horizon) { if (rnd() < 0.4) roomChime(g, nx.snore); else roomCreak(g, nx.snore); nx.snore += 9 + rnd() * 9; }
+      return;
+    }
+    if (name === 'city' || name === 'roofs') {                                           // rain dripping from gutters, canal water below or pigeons and wind above, a far bell
+      if (nx.rcrack < horizon) { drip(g, nx.rcrack, 0.5); nx.rcrack += 0.25 + rnd() * 0.9; }
+      if (nx.rdrip < horizon) { o = side(0.6); if (name === 'city') noiseHit(g, o, nx.rdrip, 'lowpass', 400, 0.8, 0.035, 0.5, 1, 210); else if (rnd() < 0.5) { tone(g, o, nx.rdrip, 'sine', 420, 340, 0.016, 0.06, 0.28); tone(g, o, nx.rdrip + 0.34, 'sine', 400, 330, 0.014, 0.06, 0.34); } else noiseHit(g, o, nx.rdrip, 'bandpass', 520, 0.8, 0.02, 1.2, 1.8, 380); nx.rdrip += 1.8 + rnd() * 2.4; }
+      if (nx.snore < horizon) { o = side(0.5); tone(g, o, nx.snore, 'sine', 392, 391, 0.02, 0.006, 3); tone(g, o, nx.snore, 'sine', 392 * 2.4, 940, 0.006, 0.004, 1.2); nx.snore += 14 + rnd() * 14; }
+      return;
+    }
+    if (name === 'mountain' || name === 'meadow') {                                      // wind, and below the snow line goat bells and a lark
+      if (nx.rdrip < horizon) { o = side(0.7); noiseHit(g, o, nx.rdrip, 'bandpass', name === 'mountain' ? 420 + rnd() * 300 : 600, 0.9, name === 'mountain' ? 0.05 : 0.026, 1.5, 2.6, 300); nx.rdrip += 2.2 + rnd() * 2.2; }
+      if (nx.rcrack < horizon) { o = side(0.9); if (name === 'meadow') { var gb = [880, 988, 1175][Math.floor(rnd() * 3)]; tone(g, o, nx.rcrack, 'triangle', gb, gb, 0.016, 0.002, 0.3); tone(g, o, nx.rcrack + 0.18, 'triangle', gb, gb, 0.01, 0.002, 0.3); } else if (rnd() < 0.4) tone(g, o, nx.rcrack, 'triangle', 1500, 1050, 0.011, 0.03, 0.5); nx.rcrack += name === 'meadow' ? 1.6 + rnd() * 3 : 6 + rnd() * 8; }
+      if (nx.snore < horizon) { if (name === 'meadow') bird(g, nx.snore, 0.7); nx.snore += 4 + rnd() * 6; }
+      return;
+    }
+    if (name === 'forge') {          // a far hammer, the bellows, a hot hiss
+      if (nx.rcrack < horizon) { o = side(0.8); var hf = 900 + rnd() * 500, hn = 1 + Math.floor(rnd() * 3), hi; for (hi = 0; hi < hn; hi++) { tone(g, o, nx.rcrack + hi * 0.42, 'triangle', hf, hf * 0.98, 0.014, 0.001, 0.28); tone(g, o, nx.rcrack + hi * 0.42, 'sine', hf * 2.7, hf * 2.7, 0.006, 0.001, 0.12); } nx.rcrack += 2.5 + rnd() * 3.5; }
+      if (nx.rdrip < horizon) { noiseHit(g, side(0.3), nx.rdrip, 'lowpass', 260, 0.8, 0.06, 0.9, 1.3, 160); nx.rdrip += 2.6 + rnd() * 0.5; }
+      if (nx.snore < horizon) { noiseHit(g, side(0.8), nx.snore, 'highpass', 3200, 0.8, 0.014, 0.05, 1.1); nx.snore += 7 + rnd() * 8; }
+      return;
+    }
+    if (name === 'starry') {         // thin high air, and every so often something that twinkles
+      if (nx.rdrip < horizon) { noiseHit(g, side(0.6), nx.rdrip, 'bandpass', 700, 0.9, 0.02, 1.6, 2.4, 500); nx.rdrip += 2.6 + rnd() * 2; }
+      if (nx.rcrack < horizon) { o = side(0.9); var sf = [1568, 1760, 2093, 2349][Math.floor(rnd() * 4)]; tone(g, o, nx.rcrack, 'sine', sf, sf, 0.012, 0.004, 1.4); nx.rcrack += 2 + rnd() * 4; }
+      if (nx.snore < horizon) nx.snore += 9;
+      return;
+    }
     if (name === 'clockwork') {      // v18: ticking, a low gear whirr and a distant chime
       if (nx.rcrack < horizon) { var ot = panner(g.ctx, g.amb, Math.random() * 0.8 - 0.4); tone(g, ot, nx.rcrack, 'square', 2300, 1700, 0.012, 0.001, 0.03); nx.rcrack += 0.9 + Math.random() * 0.2; }
       if (nx.rdrip < horizon) { if (Math.random() < 0.7) { var ow = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); noiseHit(g, ow, nx.rdrip, 'bandpass', 700, 4, 0.02, 0.1, 0.9); } else roomChime(g, nx.rdrip); nx.rdrip += 3 + Math.random() * 4; }
@@ -680,12 +791,14 @@
   var S = {
     on: false, installed: false, ctx: null, g: null, timer: null, getTime: null, btn: null,
     songStart: 0, evIndex: 0, loopNo: 0, beds: null, next: {}, armed: false, suspendTimer: null,
+    tune: 'village', vol: { music: 1, sound: 1 }, duckTo: 0,
     rain: 0, fog: 0, indoor: false, room: null, snoreUntil: 0, snoreBoost: 0
   };
   var LOOKAHEAD = 0.35, TICK_MS = 90;
 
   function AC() { return root.AudioContext || root.webkitAudioContext || null; }
-  function readPref() { try { return root.localStorage && root.localStorage.getItem(STORE_KEY) === 'on'; } catch (e) { return false; } }
+  function cur() { return TUNES[S.tune] || COMPILED; }
+  function readPref() { try { return root.localStorage && root.localStorage.getItem(STORE_KEY) !== 'off'; } catch (e) { return false; } }
   function writePref(v) { try { root.localStorage && root.localStorage.setItem(STORE_KEY, v ? 'on' : 'off'); } catch (e) {} }
   function timeNow() { try { return S.getTime ? S.getTime() : 0.5; } catch (e) { return 0.5; } }
 
@@ -739,11 +852,12 @@
   function applyMix(instant) {
     if (!S.g) return;
     var nf = nightFactor(timeNow()), t = S.ctx.currentTime, tc = instant ? 0.01 : 1.2;
-    var day = Math.cos(nf * Math.PI / 2), night = Math.sin(nf * Math.PI / 2);
+    var nm = Math.min(nf, cur().cap), day = Math.cos(nm * Math.PI / 2), night = Math.sin(nm * Math.PI / 2);
     S.g.layer.day.gain.setTargetAtTime(day, t, tc);
-    S.g.layer.night.gain.setTargetAtTime(night * 0.95, t, tc);
+    S.g.layer.night.gain.setTargetAtTime(night * 1.15, t, tc);
     S.g.layer.both.gain.setTargetAtTime(1 - 0.2 * nf, t, tc);
-    S.g.music.gain.setTargetAtTime(LEVELS.music * (1 - 0.18 * nf) * (S.room ? 0.4 : 1), t, tc);
+    S.g.music.gain.setTargetAtTime(LEVELS.music * cur().gain * S.vol.music * (1 - 0.1 * nm) * (t < S.duckTo ? 0.3 : 1), t, t < S.duckTo ? 0.08 : Math.min(tc, 0.5));
+    S.g.amb.gain.setTargetAtTime(LEVELS.amb * S.vol.sound, t, 0.1); S.g.sfx.gain.setTargetAtTime(LEVELS.sfx * S.vol.sound, t, 0.1);
     if (S.beds) {
       S.beds.breeze.gain.setTargetAtTime(S.room ? 0 : 1 - 0.7 * nf, t, tc);
       S.beds.water.gain.setTargetAtTime(S.room ? 0 : 0.8 + 0.4 * nf, t, tc);
@@ -759,19 +873,19 @@
   function tick() {
     if (!S.on || !S.ctx || !S.g) return;
     try {
-      var ctx = S.ctx, now = ctx.currentTime, horizon = now + LOOKAHEAD, spb = 60 / SONG.bpm;
-      var nf = applyMix(false), ev = COMPILED.events;
+      var ctx = S.ctx, now = ctx.currentTime, horizon = now + LOOKAHEAD, C = cur(), spb = C.spb;
+      var nf = applyMix(false), ev = C.events;
       if (S.evIndex < ev.length && S.songStart + ev[S.evIndex].beat * spb < now - 1) {
         S.songStart = now + 0.1 - ev[S.evIndex].beat * spb;     // long stall (tab hidden): carry on from here
       }
       for (var guard = 0; guard < 400; guard++) {
-        if (S.evIndex >= ev.length) { S.evIndex = 0; S.songStart += COMPILED.loopSeconds; S.loopNo++; }
+        if (S.evIndex >= ev.length) { S.evIndex = 0; S.songStart += C.loopSeconds; S.loopNo++; }
         var e = ev[S.evIndex], et = S.songStart + e.beat * spb;
         if (et > horizon) break;
         S.evIndex++;
         if (et < now - 0.05) continue;                       // missed (tab was busy): skip, don't pile up
-        var lw = e.layer === 'day' ? 1 - nf : e.layer === 'night' ? nf : 1;
-        if (lw > 0.03) playEvent(S.g, e, et, spb);
+        var nm = Math.min(nf, C.cap), lw = e.layer === 'day' ? 1 - nm : e.layer === 'night' ? nm : 1;
+        if (lw > 0.03) playEvent(S.g, e, et, spb, S.loopNo);
       }
       // ambience events
       var day = 1 - nf, nx = S.next;
@@ -790,6 +904,16 @@
       ['bird', 'cricketA', 'cricketB', 'owl', 'drip', 'rdrip', 'rcrack', 'snore'].forEach(function (k) { if (nx[k] < now) nx[k] = now + 0.5; });
     } catch (err) { S.lastError = String(err && err.message || err); /* never let audio break the game */ }
   }
+
+  function tune(name) {                                                                // the old one fades out while the new one comes in
+    try { if (!TUNES[name] || name === S.tune) return; S.tune = name; if (!S.g || !S.timer) return; newLayers(S.g, 1.6); S.songStart = S.ctx.currentTime + 0.5; S.evIndex = 0; S.loopNo = 0; S.g.echo.delayTime.setValueAtTime(Math.min(1.9, 0.75 * cur().spb), S.ctx.currentTime); applyMix(true); } catch (e) { S.lastError = String(e); }
+  }
+  function duck(sec) { if (S.ctx && S.timer) { S.duckTo = Math.max(S.duckTo, S.ctx.currentTime + sec); applyMix(false); } }      // the music steps back for a moment, so a puzzle's notes are easy to hear
+  var VOL_KEY = 'griffinwood-adventure-volume-v1';
+  function volume(k, v) { if (v != null) { S.vol[k] = Math.max(0, Math.min(1, +v || 0)); try { root.localStorage.setItem(VOL_KEY, JSON.stringify(S.vol)); } catch (e) {} if (S.g && S.timer) applyMix(false); } return S.vol[k]; }
+  function readVol() { try { var v = JSON.parse(root.localStorage.getItem(VOL_KEY)); ['music', 'sound'].forEach(function (k) { if (v && v[k] >= 0 && v[k] <= 1) S.vol[k] = v[k]; }); } catch (e) {} }
+  // a phone call or another app can stop the sound: the next touch brings it back
+  function wake() { if (S.on && S.ctx && S.ctx.state !== 'running' && S.ctx.resume) { try { S.ctx.resume().catch(function () {}); } catch (e) {} } }
 
   function setOn(v, fromGesture) {
     v = !!v; S.on = v; writePref(v); updateButton();
@@ -881,7 +1005,7 @@
     try {
       if (!AC() || typeof document === 'undefined') return GW.Audio;   // unsupported: no button, all calls no-op
       makeButton(opts.container || null);
-      S.on = readPref();
+      readVol(); S.on = readPref(); ['pointerup', 'touchend', 'keydown'].forEach(function (n) { document.addEventListener(n, wake, true); });
       updateButton();
       if (S.on) armGesture();
       document.addEventListener('visibilitychange', function () {
@@ -900,18 +1024,18 @@
     o = o || {};
     var C = root.OfflineAudioContext || root.webkitOfflineAudioContext;
     if (!C) return Promise.reject(new Error('no OfflineAudioContext'));
-    var sr = o.sampleRate || 22050, secs = o.seconds || COMPILED.loopSeconds, nf = o.night ? 1 : 0;
+    var sr = o.sampleRate || 22050, Q = TUNES[o.tune] || COMPILED, secs = o.seconds || Q.loopSeconds, nf = Math.min(Q.cap, o.night ? 1 : 0);
     var ctx = new C(2, Math.ceil(sr * secs), sr);
     var g = buildGraph(ctx, { master: LEVELS.master, limiter: o.limiter, reverb: o.reverb });
     var day = Math.cos(nf * Math.PI / 2), night = Math.sin(nf * Math.PI / 2);
-    g.layer.day.gain.value = day; g.layer.night.gain.value = night * 0.95; g.layer.both.gain.value = 1 - 0.2 * nf;
-    g.music.gain.value = LEVELS.music * (1 - 0.18 * nf);
+    g.layer.day.gain.value = day; g.layer.night.gain.value = night * 1.15; g.layer.both.gain.value = 1 - 0.2 * nf;
+    g.music.gain.value = LEVELS.music * Q.gain * (1 - 0.1 * nf);
     if (o.music !== false) {
-      var spb = 60 / SONG.bpm, loops = Math.ceil(secs / COMPILED.loopSeconds);
-      for (var L = 0; L < loops; L++) COMPILED.events.forEach(function (e) {
+      var spb = Q.spb, loops = Math.ceil(secs / Q.loopSeconds);
+      for (var L = 0; L < loops; L++) Q.events.forEach(function (e) {
         var lw = e.layer === 'day' ? 1 - nf : e.layer === 'night' ? nf : 1;
-        var t = L * COMPILED.loopSeconds + e.beat * spb;
-        if (lw > 0.03 && t < secs) playEvent(g, e, t, spb);
+        var t = L * Q.loopSeconds + e.beat * spb;
+        if (lw > 0.03 && t < secs && (!o.only || (e.voice === 'lead' || e.voice === 'flute') === (o.only === 'lead'))) playEvent(g, e, t, spb, (o.loop || 0) + L);
       });
     }
     var beds = null;
@@ -949,7 +1073,7 @@
   }
 
   GW.Audio = {
-    install: install,
+    install: install, addTunes: addTunes, tune: tune, duck: duck, volume: volume, TUNES: TUNES, ROOMS: ROOM_KEYS,
     setWeather: setWeather,
     setRoomAmbience: setRoomAmbience,
     roomCue: roomCue,
@@ -960,7 +1084,7 @@
     SONG: SONG,
     SFX_NAMES: Object.keys(SFX),
     _state: function () {
-      return { err: S.lastError || null, ctx: S.ctx ? S.ctx.state : 'none', clock: S.ctx ? +S.ctx.currentTime.toFixed(2) : 0, running: !!S.timer, armed: S.armed, loop: S.loopNo, event: S.evIndex,
+      return { err: S.lastError || null, ctx: S.ctx ? S.ctx.state : 'none', clock: S.ctx ? +S.ctx.currentTime.toFixed(2) : 0, running: !!S.timer, tune: S.tune, armed: S.armed, loop: S.loopNo, event: S.evIndex,
         night: +nightFactor(timeNow()).toFixed(2), rain: +S.rain.toFixed(2), indoor: S.indoor, room: S.room, rainBed: S.beds && S.beds.rain ? +S.beds.rain.gain.value.toFixed(3) : 0, master: S.g ? +S.g.master.gain.value.toFixed(3) : 0,
         nightLayer: S.g ? +S.g.layer.night.gain.value.toFixed(2) : 0 };
     },

@@ -17,9 +17,9 @@
   var AC = null, NOTES = [392, 493.9, 587.3, 740];
   function ring(f, len) {
     safe(function () {
-      if (!GW.Audio.isOn()) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+      if (!GW.Audio.isOn()) return; var vol = GW.Audio.volume('sound'); if (!(vol > 0)) return; GW.Audio.duck((len || 1.1) * 0.8 + 0.3); AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
       [[1, 0.2], [2.01, 0.07], [3.9, 0.03]].forEach(function (p) {
-        var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = f * p[0]; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(p[1], t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (len || 1.1));
+        var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = f * p[0]; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(p[1] * vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (len || 1.1));
         o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + (len || 1.1) + 0.05);
       });
     });
@@ -56,7 +56,7 @@
       GW.World.setDaylight(S, S.t);
       U.listen({ act: function () { S.act(); }, menu: function () { U.menu({ look: function () { S.restyle(); }, fresh: S.fresh, tool: S.S && S.S.hero.tool, notes: S.S && S.S.ended ? R.notes(S.S) : null, done: S.S ? R.favorsDone(S.S) : 0, swap: function (t) { S.S.hero.tool = t; if (S.flame) S.snuff(true); S.dress(); S.refresh(); store(S.S); } }); } });
       safe(function () { GW.Audio.install({ getTime: function () { return S.t; }, container: document.getElementById('sound') }); });
-      S.titlePan = true; var s = saved();
+      S.titlePan = true; var s = saved(); safe(function () { GW.Audio.tune('title'); });
       U.title(s, { go: function () { S.begin(s, false); }, fresh: function () { S.newHero(); } });
       var ld = document.getElementById('load'); if (ld) { ld.classList.add('gone'); setTimeout(function () { ld.remove(); }, 600); }
     },
@@ -122,7 +122,7 @@
       if (s.feathers.length >= R.FEATHERS) S.hatch();
       var cam = S.cameras.main, p = iso(S.px, S.py); cam.pan(p.x, p.y - 30, U.calm ? 1 : 1100, 'Sine.easeInOut', true, function (c0, k) { if (k === 1) cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); });
       if (away) { cam.panEffect.reset(); cam.stopFollow(); S.goTo(away, null, function () { if (there && S.place && S.place.fits(there[0], there[1], 0.29) && !S.place.exits.some(function (e) { return Math.hypot(e.at[0] - there[0], e.at[1] - there[1]) < 0.8; })) { S.px = there[0]; S.py = there[1]; S.put(); } }); }
-      s.area = away || 'village'; if (isNew) { store(s); S.lock++; U.banner('The Three Crests', 'Griffinwood', 2300, function () { S.time.delayedCall(550, function () { S.lock--; S.say(ST.arrive, function () { S.S.met.child = true; S.refresh(); store(S.S); if (S.S.met.moved) return; U.toast(document.body.classList.contains('touch') ? 'Drag anywhere to walk. Tap the gold button to talk and use your tool.' : 'Walk with WASD or the arrow keys. Press E or Space to talk and use your tool.', 7000); }); }); }); }
+      s.area = away || 'village'; if (!away) S.sing(); if (isNew) { store(s); S.lock++; U.banner('The Three Crests', 'Griffinwood', 2300, function () { S.time.delayedCall(550, function () { S.lock--; S.say(ST.arrive, function () { S.S.met.child = true; S.refresh(); store(S.S); if (S.S.met.moved) return; U.toast(document.body.classList.contains('touch') ? 'Drag anywhere to walk. Tap the gold button to talk and use your tool.' : 'Walk with WASD or the arrow keys. Press E or Space to talk and use your tool.', 7000); }); }); }); }
     },
     setTime: function (now) {
       var S = this, t = S.S.ended ? (S.S.day ? 0.4 : 0.86) : [0.36, 0.62, 0.73, 0.79][R.crestCount(S.S)]; if (now) { S.t = t; GW.World.setDaylight(S, t); return; }
@@ -261,10 +261,10 @@
       if (R.crestCount(s) < 3) { sfx('close'); return S.say(ST.gateShut, function () { s.met.knight = true; S.refresh(); store(s); }); }
       S.lock++; S.people.knight.want = false; S.dir = 'up'; S.look('idle'); var cam = S.cameras.main; cam.stopFollow(); cam.pan(S.gx, S.gy - 40, 900, 'Sine.easeInOut', true);
       S.say(ST.finale, function () {
-        R.CRESTS.forEach(function (c, i) { S.time.delayedCall(300 + i * 480, function () { var k = S.crests[c]; ring(NOTES[i + 1], 1.6); S.spark(k.x, k.y, A.CREST[c], 26); S.tweens.add({ targets: k, scale: 3, yoyo: true, duration: 180 }); k.glow.setAlpha(1).setScale(1.6); }); });
+        S.sing('ending'); R.CRESTS.forEach(function (c, i) { S.time.delayedCall(300 + i * 480, function () { var k = S.crests[c]; ring(NOTES[i + 1], 1.6); S.spark(k.x, k.y, A.CREST[c], 26); S.tweens.add({ targets: k, scale: 3, yoyo: true, duration: 180 }); k.glow.setAlpha(1).setScale(1.6); }); });
         S.time.delayedCall(1900, function () { sfx('door'); if (!U.calm) cam.shake(500, 0.002); S.tweens.add({ targets: S.door, alpha: 1, duration: 1300 }); S.tweens.add({ targets: S.doorGlow, alpha: 0.2, duration: 1500 }); S.tweens.add({ targets: S.doorPool, alpha: 0.3, duration: 1800 }); s.ended = true; store(s); S.setTime(); });
         S.time.delayedCall(3000, function () { sfx('fanfare'); U.banner('Homecoming', 'The gate is open', 3000); for (var i = 0; i < 9; i++) S.time.delayedCall(i * 420, function () { S.firework(); }); });
-        S.time.delayedCall(6600, function () { S.say(ST.after, function () { S.lock--; S.refresh(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); U.ending(s, { stay: function () { if (R.CHAPTERS.academy.live) S.say(ST.openWays); }, fresh: S.fresh }); }); });
+        S.time.delayedCall(6600, function () { S.say(ST.after, function () { S.lock--; S.refresh(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); U.ending(s, { stay: function () { S.sing(); if (R.CHAPTERS.academy.live) S.say(ST.openWays); }, fresh: S.fresh }); }); });
       });
     },
     firework: function () { var S = this, v = S.cameras.main.worldView, x = v.x + v.width * (0.15 + Math.random() * 0.7), y = v.y + v.height * (0.12 + Math.random() * 0.3), c = [0xffe08a, 0xff9ab0, 0xa8c8ff, 0xb6f0a0][Math.floor(Math.random() * 4)], n = 26, i; sfx('pop'); for (i = 0; i < n; i++) (function (a) { var q = S.add.image(x, y, 'adv-dot').setScale(2).setTint(c).setDepth(900170), d = 60 + (i % 2) * 26; S.tweens.add({ targets: q, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d + 22, alpha: 0, duration: 1200, ease: 'Cubic.easeOut', onComplete: function () { q.destroy(); } }); })(i / n * 6.283); },

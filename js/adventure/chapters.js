@@ -78,13 +78,14 @@
       S.leavePlace(); S.place = pl; K.org(pl ? pl.org : { x: 0, y: 0 }); S.people = pl ? pl.people : S.home; S.tall = pl ? pl.tall || [] : S.homeTall; S.S.area = id; at = at || (d ? d.at : [20, 2]); S.px = at[0]; S.py = at[1]; S.S.pos = at.slice(); S.dir = d ? d.face : 'down'; S.crumbs = [];
       if (S.chick) { S.chick.gx = S.px; S.chick.gy = S.py; } if (d && d.chap !== 'castle') S.S.day = true; else if (d) S.S.day = false;
       if (pl && pl.north) { pl.north._state().moving = false; pl.north.enter({ via: 'gate', fade: false }); GW.World.setDaylight(S, pl.t); S.t = pl.t; } else S.setTime(true);
-      if (X.arrive) X.arrive(S, id); S.refresh(true); S.put(); S.frame(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); cam.centerOn(S.hero.x, S.hero.y - 44); K.store(S.S); cam.fadeIn(300, 29, 22, 48); S.exitOK = false;
+      if (X.arrive) X.arrive(S, id); S.sing(); S.refresh(true); S.put(); S.frame(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); cam.centerOn(S.hero.x, S.hero.y - 44); K.store(S.S); cam.fadeIn(300, 29, 22, 48); S.exitOK = false;
       var c = d && d.chap, open = function () { S.lock--; if (done) done(); };
       if (c && !S.S.met['in-' + c]) { S.S.met['in-' + c] = true; K.store(S.S); U.banner('Chapter ' + NUM[R.CHAPTERS[c].n], R.CHAPTERS[c].name, 2300, open); } else { if (d) U.toast(d.name, 1600); open(); }
     }
     function fail() { S.lock--; cam.fadeIn(200, 29, 22, 48); U.toast('That door is stuck just now. Check your connection and try again.', 5000); }
     S.time.delayedCall(240, function () { if (!isIn) return swap(); if (d.room) P.load(['interior'], function () { P.hook(); P.load(d.js, swap, fail); }, fail); else P.load(d.js, swap, fail); });
   };
+  M.sing = function (name) { var S = this, d = PLACES[S.S.area]; try { if (name) GW.Audio.tune(name); else GW.AdvMusic.go(S.S.area, d && d.chap); } catch (e) { /* never let the music stop the game */ } };
   M.leavePlace = function () {
     var S = this, pl = S.place; if (X.leave) X.leave(S); if (S.flame) S.snuff(true); if (S.carry) { S.S.pz.supper[S.S.pz.supper.indexOf(null)] = S.carry.dish; S.carry.im.destroy(); S.carry = null; } if (S.ghost) S.echoOff();
     if (pl && pl.north) { pl.north._state().moving = false; pl.north.leave({ fade: false }); }
@@ -161,10 +162,10 @@
     S.time.delayedCall(700, function () { U.banner('Well done', ST.ITEMS[it].name, 2100, function () { im.destroy(); gl.destroy(); cam.startFollow(S.hero, true, 0.12, 0.12, 0, 44); S.lock--; S.say(ST[ST.ITEMS[it].who].won, function () { s.met[ST.ITEMS[it].who] = true; S.refresh(); K.store(s); if (after) after(); else if (R.chapterCount(s, R.chapterOf(it)) === 3) U.toast(S.view().goal + '.', 5000); }); }); });
   };
   M.finish = function (c, T) {
-    var S = this, s = S.S, cam = S.cameras.main; if (X.before[c] && !S.sawEnd) { S.sawEnd = true; return X.before[c](S, S.place, function () { S.finish(c, T); }); } S.sawEnd = false; if (X.finale[c]) X.finale[c](S, S.place); S.say(T.finale, function () {
+    var S = this, s = S.S, cam = S.cameras.main; if (c === 'star') S.sing('ending'); if (X.before[c] && !S.sawEnd) { S.sawEnd = true; return X.before[c](S, S.place, function () { S.finish(c, T); }); } S.sawEnd = false; if (X.finale[c]) X.finale[c](S, S.place); S.say(T.finale, function () {
       S.lock++; s.done[c] = true; K.store(s); sfx('fanfare'); S.refresh(); if (S.place.feast) S.tweens.add({ targets: S.place.feast, alpha: 1, duration: 900 });
       for (var i = 0; i < (S.place.north ? 9 : 5); i++) S.time.delayedCall(300 + i * 380, function () { S.firework(); });
-      U.banner('Chapter ' + NUM[R.CHAPTERS[c].n] + ' complete', R.CHAPTERS[c].name, 3200, function () { S.lock--; var all = ACTS[0].indexOf(c) >= 0 && s.done.castle && s.done.quay && s.done.academy, card = ST.CARD[c]; function show(k, next) { U.ending(s, { stay: next || function () {}, fresh: S.fresh }, { title: k.title, line: k.line.replace('{name}', s.hero.name) }); } show(card, all ? function () { show(ST.CARD.all); } : null); void cam; });
+      U.banner('Chapter ' + NUM[R.CHAPTERS[c].n] + ' complete', R.CHAPTERS[c].name, 3200, function () { S.lock--; var all = ACTS[0].indexOf(c) >= 0 && s.done.castle && s.done.quay && s.done.academy, card = ST.CARD[c]; function show(k, next) { U.ending(s, { stay: next || function () { S.sing(); }, fresh: S.fresh }, { title: k.title, line: k.line.replace('{name}', s.hero.name) }); } show(card, all ? function () { show(ST.CARD.all); } : null); void cam; });
     });
   };
 
