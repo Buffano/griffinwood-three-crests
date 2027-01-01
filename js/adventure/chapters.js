@@ -49,6 +49,7 @@
     var n = { id: id, d: d, gx: d.at[0], gy: d.at[1], face: d.face, wait: 0, path: [], leg: 0, sh: S.add.image(p.x, p.y, 'gw-shadow').setScale(2).setDepth(-440), sp: S.add.sprite(p.x, p.y + 4, key, cut || undefined).setScale(2).setOrigin(0.5, 1) };
     n.mark = S.add.image(p.x, p.y - 88, 'adv-mark').setScale(2).setDepth(900160).setVisible(false); S.pose(n); return n;
   }
+  X.person = person;
   function label(S, x, y, text) { return S.add.text(x, y, text, { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#fff3c8', stroke: '#2a1d49', strokeThickness: 5 }).setOrigin(0.5).setResolution(2).setDepth(900130); }
   function prop(S, x, y, key, f, oy, lift) { var p = iso(x, y); return S.add.image(p.x, p.y, key, f).setScale(2).setOrigin(0.5, oy).setDepth(depth(x, y) + (lift || 3)); }
   function flat(S, x, y, key, f) { var p = iso(x, y); return S.add.image(p.x, p.y, key, f).setScale(2).setDepth(-850); }

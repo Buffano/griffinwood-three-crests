@@ -26,7 +26,7 @@
   }
 
   GW.AdvKit = { iso: iso, depth: depth, org: function (o) { ORG = o; }, ring: ring, sfx: sfx, store: store };
-  GW.AdvPlaces.load(['adventure/chapters', 'adventure/chapter5', 'adventure/chapter6', 'adventure/chapter7', 'adventure/chapter8', 'adventure/chapter9', 'adventure/chapter10', 'adventure/chapter11', 'adventure/chapter12', 'adventure/chapter13', 'adventure/chapter14', 'adventure/chapter15', 'adventure/chapter16', 'adventure/chapter17', 'adventure/chapter18', 'adventure/chapter19', 'adventure/chapter20', 'adventure/chapter21', 'adventure/rooms'], boot, function () { document.getElementById('load').textContent = 'Something did not load. Please refresh the page.'; });
+  GW.AdvPlaces.load(['adventure/chapters', 'adventure/chapter5', 'adventure/chapter6', 'adventure/chapter7', 'adventure/chapter8', 'adventure/chapter9', 'adventure/chapter10', 'adventure/chapter11', 'adventure/chapter12', 'adventure/chapter13', 'adventure/chapter14', 'adventure/chapter15', 'adventure/chapter16', 'adventure/chapter17', 'adventure/chapter18', 'adventure/chapter19', 'adventure/chapter20', 'adventure/chapter21', 'adventure/rooms', 'adventure/table'], boot, function () { document.getElementById('load').textContent = 'Something did not load. Please refresh the page.'; });
 
   function boot() {
   // the village as it is, with the lawn by the castle wall cleared for Marjorie's stones
@@ -55,7 +55,7 @@
       S.input.on('wheel', function (p, o, dx, dy) { if (U.busy()) return; var z = [1, 1.5, 2], i = z.indexOf(S.zoom); S.zoom = z[Math.max(0, Math.min(2, (i < 0 ? 1 : i) + (dy > 0 ? -1 : 1)))]; S.zoomed = true; cam.zoomTo(S.zoom, 200); S.frame(); });
       GW.World.setDaylight(S, S.t);
       function put(q) { S.S = null; store(q); location.reload(); }
-      U.listen({ act: function () { S.act(); }, map: function () { if (!S.S || !S.S.ended || S.lock) return; GW.AdvTravel.open(S, function (c) { sfx('door'); S.goTo(c === 'village' ? 'village' : GW.AdvTravel.DOOR[c]); }); }, menu: function () { U.menu({ bag: function () { GW.AdvTravel.bag(S.S, put); }, look: function () { S.restyle(); }, fresh: S.fresh, tool: S.S && S.S.hero.tool, notes: S.S && S.S.ended ? R.notes(S.S) : null, done: S.S ? R.favorsDone(S.S) : 0, swap: function (t) { S.S.hero.tool = t; if (S.flame) S.snuff(true); S.dress(); S.refresh(); store(S.S); } }); } });
+      U.listen({ act: function () { S.act(); }, map: function () { if (!S.S || !S.S.ended || S.lock) return; GW.AdvTravel.open(S, function (c) { sfx('door'); S.goTo(c === 'village' ? 'village' : GW.AdvTravel.DOOR[c]); }); }, menu: function () { U.menu({ picks: S.picks(), bag: function () { GW.AdvTravel.bag(S.S, put); }, look: function () { S.restyle(); }, fresh: S.fresh, tool: S.S && S.S.hero.tool, notes: S.S && S.S.ended ? R.notes(S.S) : null, done: S.S ? R.favorsDone(S.S) : 0, swap: function (t) { S.S.hero.tool = t; if (S.flame) S.snuff(true); S.dress(); S.refresh(); store(S.S); } }); } });
       safe(function () { GW.Audio.install({ getTime: function () { return S.t; }, container: document.getElementById('sound') }); });
       S.titlePan = true; var s = saved(); safe(function () { GW.Audio.tune('title'); });
       U.title(s, { go: function () { S.begin(s, false); }, fresh: function () { S.newHero(); }, bag: function () { GW.AdvTravel.bag(null, put); } });
@@ -126,7 +126,7 @@
       s.area = away || 'village'; if (!away) S.sing(); if (isNew) { store(s); S.lock++; U.banner('The Three Crests', 'Griffinwood', 2300, function () { S.time.delayedCall(550, function () { S.lock--; S.say(ST.arrive, function () { S.S.met.child = true; S.refresh(); store(S.S); if (S.S.met.moved) return; U.toast(document.body.classList.contains('touch') ? 'Drag anywhere to walk. Tap the gold button to talk and use your tool.' : 'Walk with WASD or the arrow keys. Press E or Space to talk and use your tool.', 7000); }); }); }); }
     },
     setTime: function (now) {
-      var S = this, t = S.S.ended ? (S.S.day ? 0.4 : 0.86) : [0.36, 0.62, 0.73, 0.79][R.crestCount(S.S)]; if (now) { S.t = t; GW.World.setDaylight(S, t); return; }
+      var S = this, t = S.S.ended ? (!S.place && S.S.hour != null ? R.HOURS[S.S.hour][1] : S.S.day ? 0.4 : 0.86) : [0.36, 0.62, 0.73, 0.79][R.crestCount(S.S)]; if (now) { S.t = t; GW.World.setDaylight(S, t); return; }
       S.tweens.add({ targets: S, t: t, duration: 5000, ease: 'Sine.easeInOut', onUpdate: function () { GW.World.setDaylight(S, S.t); } });
     },
     // make the picture agree with the state
@@ -172,7 +172,7 @@
         var dx = x - S.px, dy = y - S.py, d = Math.hypot(dx, dy); if (d > max) return; var sx = dx - dy, sy = dx + dy, m = Math.hypot(sx, sy) || 1, dot = (sx * S.fx_ + sy * S.fy_) / m;
         if (d > 1.7 && dot < 0.55) return; var v = d * (1.7 - dot) + bias; if (!best || v < best.v) { best = make(); best.v = v; best.x = x; best.y = y; }
       }
-      Object.keys(S.people).forEach(function (id) { var n = S.people[id]; if (n.off) return; see(n.gx, n.gy, 1.75, -0.4, function () { return { kind: 'talk', id: id, text: 'Talk to ' + n.d.name }; }); });
+      Object.keys(S.people).forEach(function (id) { var n = S.people[id]; if (n.off) return; see(n.gx, n.gy, n.d.far || 1.75, n.d.far && !s.met[id] ? -0.9 : -0.4, function () { return { kind: 'talk', id: id, text: 'Talk to ' + n.d.name }; }); });
       var far = reach > 1 ? reach + 0.6 : 1.75; (S.place ? S.place.things : S.things).forEach(function (th) { var tx = th.text(); if (tx) see(th.x, th.y, th.max || (th.reach ? far : 1.75), th.bias || 0, function () { return { kind: 'thing', th: th, text: tx, aim: !!th.tool }; }); });
       if (S.place) { if (S.place.seek) S.place.seek(see); return best; }
       if (S.cat) see(33, 27, 1.7, 0, function () { return { kind: 'cat', text: 'Pet the cat' }; });
