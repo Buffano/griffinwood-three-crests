@@ -21,9 +21,7 @@ jobs:
       - name: Check the puzzle rules
         run: node tests/rules.js && node tests/chapters.js && node tests/favors.js && node tests/velmarrow.js && node tests/wood.js && node tests/school.js && node tests/art.js && node tests/story.js && node tests/north.js
       - name: Collect the site (versioned script links, so old copies are never served from a cache)
-        run: |
-          mkdir _site && cp -r js icons manifest.webmanifest _site/ && touch _site/.nojekyll
-          sed -E "s#(src=\"js/[^\"]+\.js)\"#\1?v=${GITHUB_SHA::10}\"#" index.html > _site/index.html
+        run: bash tools/build-site.sh "$GITHUB_SHA" _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

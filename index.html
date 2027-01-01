@@ -32,6 +32,7 @@
   #load{position:fixed;inset:0;z-index:50;display:grid;place-content:center;text-align:center;background:var(--deep);color:var(--gold);font-size:22px;transition:opacity .5s}
   #load.gone{opacity:0;pointer-events:none}
   #title{flex-direction:column;justify-content:space-between;text-align:center;padding:9vh 16px 8vh;background:linear-gradient(rgba(29,22,48,.82),rgba(29,22,48,0) 42%,rgba(29,22,48,0) 62%,rgba(29,22,48,.8))}
+  #t-off{position:absolute;left:16px;right:16px;bottom:calc(var(--sb,0px) + 12px);margin:0;font-size:14px;color:var(--ink);text-shadow:0 1px 3px #1d1630}
   #title h1{font-size:clamp(40px,9vw,84px);line-height:1;color:var(--ink);text-shadow:0 4px 0 #2b2140,0 0 30px rgba(29,22,48,.8)}
   #title h1 span{display:block;margin-top:10px;font-size:.42em;font-style:italic;font-weight:normal;color:var(--gold)}
   .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
@@ -135,6 +136,7 @@
 <div id="title" class="full" hidden>
   <h1>Griffinwood<span>The Three Crests</span></h1>
   <div class="row"><button id="t-go" class="btn" type="button">Continue</button><button id="t-new" class="btn" type="button">New adventure</button><span id="sound"></span></div>
+  <p id="t-off" hidden>Saved on this device. It plays without internet.</p>
 </div>
 <div id="creator" class="full" hidden>
   <form id="c-form" class="card" autocomplete="off">
@@ -149,7 +151,7 @@
 <div id="ending" class="full" hidden><div class="card panel"><canvas id="e-hero" width="26" height="36"></canvas><h2 id="e-title">Welcome home</h2><p id="e-line"></p><p id="e-stats"></p><p id="e-next"></p>
   <button class="btn" id="e-stay" type="button">Keep exploring</button><button class="btn plain" id="e-new" type="button">Play again with a new hero</button></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script src="js/lib/phaser-3.80.1.min.js"></script>
 <script>window.GW = window.GW || {};</script>
 <script src="js/world-art.js"></script>
 <script src="js/world.js"></script>
@@ -191,5 +193,14 @@
 <script src="js/adventure/favors.js"></script>
 <script src="js/adventure/places.js"></script>
 <script src="js/adventure/game.js"></script>
+<script>
+// keep a copy of the game on this device (sw.js). Only on the published site, where the script links carry a version.
+if ('serviceWorker' in navigator && document.querySelector('script[src*="?v="]')) window.addEventListener('load', function () {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {
+    function look() { if (r.active && !document.hidden) r.update().catch(function () {}); } look(); document.addEventListener('visibilitychange', look);      // is there a newer release to keep?
+  }, function () {}); navigator.serviceWorker.ready.then(function () { document.getElementById('t-off').hidden = false; });
+  var app = navigator.standalone || window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches; if (app && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+});
+</script>
 </body>
 </html>

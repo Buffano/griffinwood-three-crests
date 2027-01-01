@@ -2,7 +2,7 @@
 
 A cozy, walk-around pixel-art adventure set in Griffinwood. Make a hero, step off the boat, wake three crests and open the castle gate. No combat: every tool solves every puzzle in its own way.
 
-Phaser 3.80.1 (loaded from cdnjs), plain `<script>` files, no build step.
+Phaser 3.80.1 (a copy is in `js/lib/`), plain `<script>` files, no build step.
 
 - `index.html`: the page. To play locally, run `python3 -m http.server` here and open http://localhost:8000
 - `js/adventure/rules.js`, `story.js`: puzzles, saves and words, with no drawing code, so a sequel in another engine can reuse them
@@ -13,6 +13,7 @@ Phaser 3.80.1 (loaded from cdnjs), plain `<script>` files, no build step.
 - `js/adventure/rules8.js`, `story8.js`, `art8.js`, `chapter17.js`: the road north to Mossback Rise (`js/mossback.js`, `js/interior-north.js`, copied from Griffinwood Village)
 - `js/adventure/rules9.js`, `story9.js`, `art9.js`, `chapter18.js`: Bellmeadow (`js/bellmeadow.js`, `js/interior-north2.js`, copied from Griffinwood Village)
 - `js/adventure/rules10.js`, `story10.js`, `art10.js`, `chapter19.js`, `chapter20.js`, `chapter21.js`: the Corkscrew, the dwarves' hold and the Star Chamber (`js/corkscrew.js`, `js/hold-art.js`, `js/gatehall.js`, `js/deeps.js`, `js/starchamber.js`, `js/interior-hold.js`, `js/interior-deeps.js`, `js/interior-star.js`, copied from Griffinwood Village)
+- `sw.js`: keeps the whole game on the device, so it plays without internet; `tools/build-site.sh` gives it the release's version and file list
 - `manifest.webmanifest`, `icons/`: the Home Screen icon (the three crests) and full-screen play
 - `js/westroad*.js`, `roadtrip.js`, `canal.js`, `oldquarter.js`, `heights.js`, `crown.js`, `sunken.js`, `velmarrow-art.js`: the road and city maps, copied from Griffinwood Village (the last four districts are waiting for their chapters)
 - `js/adventure/favors.js`: side quests, moon pennies and the favor list
